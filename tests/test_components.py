@@ -124,6 +124,18 @@ class Components(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "2–12 seats"):
             designer.image_floor(bad, folder)
 
+    def test_heatmap_layer_sits_above_furniture_and_below_structure(self):
+        editor_html = (ROOT / "assets" / "editor.html").read_text(encoding="utf-8")
+        pos_facility = editor_html.index('id="component-facility-layer"')
+        pos_furniture = editor_html.index('id="component-furniture-layer"')
+        pos_heat = editor_html.index('id="rf-heat-layer"')
+        pos_risk = editor_html.index('id="rf-risk-layer"')
+        pos_structure = editor_html.index('id="component-structure-layer"')
+        self.assertLess(pos_facility, pos_heat)
+        self.assertLess(pos_furniture, pos_heat)
+        self.assertLess(pos_heat, pos_structure)
+        self.assertLess(pos_risk, pos_structure)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -20,7 +20,7 @@ import component_model
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 VERSION_FILE = ROOT / "VERSION"
-APP_VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "2.0.0"
+APP_VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "2.0.1"
 FORMAT = "ap-designer-project"
 COORDS = "source-image-pixels"
 ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,80}")

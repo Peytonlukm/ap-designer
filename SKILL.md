@@ -1,6 +1,6 @@
 ---
 name: ap-designer
-version: 2.0.0
+version: 2.0.1
 description: Build or update an offline editable AP and Wi-Fi planning HTML from floor plan images, PDF pages, or a saved AP Designer project. Use for floor layout recognition, AP placement, cabling, photo pins, per-floor channel and interference planning, or migrating a saved v12 plan into a tab.
 ---
 

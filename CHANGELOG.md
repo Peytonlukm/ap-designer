@@ -2,6 +2,12 @@
 
 All notable changes to AP Designer are documented in this file.
 
+## [2.0.1] - 2026-12-04
+
+### Fixed
+- **Heatmap layer z-order** (`assets/editor.html`): Moved `#rf-heat-layer`, `#rf-risk-layer`, and `#room-highlight` above `#component-facility-layer` and `#component-furniture-layer` while keeping `#component-structure-layer` (walls, doors, windows, columns) on top. Workstations, conference tables, sofas, and non-excluded facilities now display smooth signal coverage without blocking pointer interaction (`pointer-events="none"`), while structural attenuation boundaries stay sharp.
+- Added SVG layer z-order regression test (`tests/test_components.py`).
+
 ## [2.0.0] - 2026-12-03
 
 Milestone release redesigning the offline planner UI, CAD component symbol library, and project cleanup controls while keeping manifest (`version: 1`), project (`schemaVersion: 1`), floor (`schemaVersion: 5`), and component catalog (`version: 1`) formats backward-compatible.

@@ -1,4 +1,4 @@
-# AP Designer `v2.0.0`
+# AP Designer `v2.0.1`
 
 [中文](#中文) | [English](#english) | [变更日志 / Changelog](CHANGELOG.md)
 
