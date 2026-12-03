@@ -1,0 +1,4 @@
+interface:
+  display_name: "AP Designer"
+  short_description: "从平面图生成离线可编辑的 Wi-Fi 与弱电规划 HTML"
+  default_prompt: "用 $ap-designer 将我上传的平面图做成可编辑的 AP 规划 HTML，多图用标签页切换。"

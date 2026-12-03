@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AP Designer</title>
+  <style>
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    :root { color-scheme:light; font:14px/1.4 system-ui,"Microsoft YaHei",sans-serif; color:#172d31; background:#eaf0f0; }
+    body { margin:0; height:100dvh; display:grid; grid-template-rows:auto auto minmax(0,1fr); }
+    header { display:flex; flex-wrap:wrap; min-width:0; align-items:center; justify-content:space-between; gap:5px 12px; padding:6px 16px; background:#fff; border-bottom:1px solid #d5e1e2; }
+    .identity { display:flex; min-width:0; align-items:center; gap:8px; }
+    .mark { display:grid; flex:none; place-items:center; width:29px; height:29px; border-radius:5px; background:#0c6157; color:white; font:700 12px monospace; }
+    h1,h2,p { margin:0; }
+    h1 { font-size:18px; white-space:nowrap; }
+    #project-title { color:#51666a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    button,summary { font:inherit; color:inherit; cursor:pointer; }
+    button,.menu > summary { border:1px solid transparent; background:transparent; border-radius:6px; padding:5px 9px; min-height:31px; white-space:nowrap; }
+    button:hover:not(:disabled),.menu > summary:hover { background:#e9f4f0; }
+    button:disabled { opacity:.48; cursor:default; }
+    button:focus-visible,summary:focus-visible { outline:2px solid #087466; outline-offset:2px; }
+    .tools { display:flex; flex-wrap:wrap; gap:3px; }
+    .menu { position:relative; }
+    .menu > summary { list-style:none; border-color:#0c6157; color:#0c6157; }
+    .menu > summary::-webkit-details-marker { display:none; }
+    .menu-content { position:absolute; z-index:3; right:0; top:calc(100% + 4px); padding:5px; background:#fff; min-width:206px; border:1px solid #d5e1e2; border-radius:7px; box-shadow:0 6px 22px #0002; }
+    .menu-content button { display:block; width:100%; text-align:left; }
+    .tabs { display:flex; align-items:center; gap:3px; padding:3px 14px; min-height:39px; overflow-x:auto; border-bottom:1px solid #d5e1e2; background:#f5f9f8; }
+    .tabs [role=tab] { display:flex; align-items:center; gap:5px; border-color:#dde7e7; background:#fff; }
+    .tabs [aria-selected=true] { background:#dcefe9; border-color:#a4cfc2; color:#105f54; font-weight:650; }
+    .pending { color:#815a21; font-size:11px; }
+    .pending::before { content:"·　"; }
+    main { position:relative; min-height:0; }
+    iframe { display:block; width:100%; height:100%; border:0; }
+    #empty { margin:16px; padding:15px; background:white; border:1px solid #d5e1e2; border-radius:7px; color:#51666a; }
+    #status { position:fixed; z-index:4; bottom:13px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 20px); padding:8px 12px; color:white; background:#173e3c; border-radius:6px; }
+    dialog { border:1px solid #cadcdd; border-radius:8px; padding:17px; color:inherit; width:min(460px,calc(100% - 22px)); }
+    dialog::backdrop { background:#193a426e; }
+    dialog h2 { font-size:18px; margin-bottom:8px; }
+    dialog ul { padding-left:19px; max-height:45vh; overflow:auto; }
+    dialog footer { display:flex; gap:5px; justify-content:flex-end; margin-top:10px; }
+    .primary { background:#0c6157; color:white; }
+    .primary:hover:not(:disabled) { background:#094a42; }
+    @media(max-width:530px) { header { padding:5px 9px; column-gap:8px; } #project-title { display:none; } .tabs { padding-inline:7px; } .tools button,.menu > summary { font-size:12px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="identity"><span class="mark" aria-hidden="true">AP</span><h1>AP Designer</h1><p id="project-title"></p></div>
+    <div class="tools">
+      <button id="add-project" type="button">导入工程</button>
+      <input id="project-file" type="file" accept=".html,.htm,.json,application/json,text/html" hidden>
+      <input id="profile-file" type="file" accept=".json,application/json" hidden>
+      <details class="menu" id="menu">
+        <summary>保存与导出</summary>
+        <div class="menu-content">
+          <button id="save-html" type="button">保存全部图纸为 HTML</button>
+          <button id="save-json" type="button">导出完整工程 JSON</button>
+          <button id="save-svg" type="button" data-floor-action="export-svg">导出本图 SVG</button>
+          <button id="save-png" type="button" data-floor-action="export-png">导出本图 PNG</button>
+          <button type="button" id="import-profile">导入本图对象 / AP 参数</button>
+          <button type="button" data-floor-action="open-help">使用说明</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="平面图"></nav>
+  <main id="workspace"><p id="empty">请选择要规划的平面图，或导入已保存的工程。</p></main>
+  <p role="status" id="status" hidden></p>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form method="dialog">
+      <h2 id="import-title">导入图纸工程</h2>
+      <p>下列图纸将加入为新标签页。</p>
+      <ul id="import-list"></ul>
+      <p id="import-error" role="status"></p>
+      <footer><button id="cancel-import" type="submit" autofocus>取消</button><button id="confirm-import" type="button" class="primary">确认导入</button></footer>
+    </form>
+  </dialog>
+  <script type="application/json" id="ap-designer-data">%%PROJECT%%</script>
+  <script type="text/plain" id="editor-template">%%EDITOR%%</script>
+  <script>%%APP%%</script>
+</body>
+</html>
