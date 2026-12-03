@@ -9,6 +9,7 @@ AP Designer 是一个面向 Codex 的技能，可将楼层平面图转成离线�
 ### 功能
 
 - 基于 PNG、JPEG 或 PDF 平面图创建项目，也可通过清单标注房间、墙体和规划区域。
+- 用统一清单生成并编辑墙、门窗、结构柱、楼梯、电梯井、管道井、坡道、工位和家具。热力图面板可检查参与计算的墙、门窗、柱和手工障碍。
 - 放置 AP、绘制线缆、附加现场照片，并管理每张图的对象。
 - 在完成比例校准后，查看线缆长度估算、覆盖预测、自动信道规划和距离提示。
 - 调整墙体衰减、AP 射频参数和模型假设；导入相邻 AP、楼层偏移和测量点。
@@ -47,6 +48,7 @@ AP Designer is a Codex skill for turning floor plans into offline, editable HTML
 ### Features
 
 - Create projects from PNG, JPEG, or PDF floor plans, with optional manifest-based room, wall, and planning-area annotations.
+- Generate and edit standard walls, doors, windows, columns, fixed facilities and furniture from a shared manifest. The heat map panel can show which objects attenuate the active band.
 - Place access points, draw cables, attach site photos, and manage objects on each drawing.
 - After scale calibration, view cable-length estimates, predicted coverage, automatic channel planning, and distance-based warnings.
 - Adjust wall attenuation, AP radio parameters, and modeling assumptions; add neighboring APs, floor offsets, and measured points.

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "componentVersion": 1,
+  "title": "标准组件示例",
+  "floors": [
+    {
+      "id": "component-4f",
+      "name": "4F 组件示例",
+      "source": {"file": "demo-4.png"},
+      "crop": [40, 45, 930, 630],
+      "coverage": [61, 68, 909, 610],
+      "scale": {"a": [55, 60], "b": [915, 60], "metres": 28},
+      "redraw": true,
+      "rooms": [
+        {"name": "办公区", "outline": [[55,60],[490,60],[490,320],[55,320]], "label": [280,250]},
+        {"name": "会议室", "outline": [[490,60],[915,60],[915,320],[490,320]], "label": [710,260]},
+        {"name": "走道", "outline": [[55,320],[915,320],[915,405],[55,405]]}
+      ],
+      "annotations": [
+        {"type":"dimension","name":"28.00 m","points":[[55,53],[915,53]],"label":[485,53]},
+        {"type":"entry","name":"入口","points":[[180,380],[180,405]],"label":[180,375]}
+      ],
+      "components": [
+        {"id":"north","type":"wall.unknown","a":[55,60],"b":[915,60]},
+        {"id":"south","type":"wall.unknown","a":[55,615],"b":[915,615]},
+        {"id":"west","type":"wall.unknown","a":[55,60],"b":[55,615]},
+        {"id":"east","type":"wall.unknown","a":[915,60],"b":[915,615]},
+        {"id":"room-split","type":"wall.drywall","a":[490,60],"b":[490,320],"evidence":"示例设定的材质"},
+        {"id":"corridor-north","type":"wall.brick","a":[55,320],"b":[915,320],"evidence":"示例设定的材质"},
+        {"id":"corridor-south","type":"wall.unknown","a":[55,405],"b":[915,405]},
+        {"id":"lower-split","type":"wall.unknown","a":[325,405],"b":[325,615]},
+        {"id":"single-door","type":"door.single","wallId":"corridor-north","offset":200,"width":69,"hinge":"a","swing":"left","state":"closed","material":"woodDoor","evidence":"示例设定的门型、开向及材质"},
+        {"id":"double-door","type":"door.double","wallId":"corridor-north","offset":635,"width":69,"swing":"left","state":"open","evidence":"示例设定的双开门"},
+        {"id":"unknown-opening","type":"door.unknown","wallId":"corridor-south","offset":126.5,"width":65},
+        {"id":"open-passage","type":"door.opening","wallId":"corridor-south","offset":521.5,"width":71,"evidence":"示例设定的无门扇开口"},
+        {"id":"north-window","type":"window.glazing","wallId":"north","offset":650,"width":86,"material":"glass","evidence":"示例添加的窗及材质"},
+        {"id":"test-column","type":"column.rect","center":[405,160],"width":25,"depth":25,"material":"concrete","evidence":"示例添加的柱及材质"},
+        {"id":"desk","type":"desk.single","center":[235,130],"width":54,"depth":29},
+        {"id":"meeting","type":"furniture.meeting","center":[710,151],"width":150,"depth":72,"seats":10},
+        {"id":"counter","type":"furniture.counter","center":[365,555],"width":56,"depth":23,"angle":90}
+      ]
+    },
+    {
+      "id": "component-5f",
+      "name": "5F 待校准",
+      "source": {"file": "demo-5.png"},
+      "components": [
+        {"id":"sample-wall","type":"wall.unknown","a":[395,66],"b":[395,335]},
+        {"id":"sample-opening","type":"door.unknown","wallId":"sample-wall","offset":156,"width":72},
+        {"id":"sample-desk","type":"desk.single","center":[182,140],"width":54,"depth":30},
+        {"id":"sample-booth","type":"furniture.booth","center":[250,140],"width":54,"depth":30}
+      ]
+    }
+  ]
+}

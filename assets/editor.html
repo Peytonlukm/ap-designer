@@ -218,6 +218,11 @@ dd { margin-left: 0; color: var(--muted); }
 #canvas[data-mode="photo"] #map, #canvas[data-mode="wall"] #map, #canvas[data-mode="sample"] #map { cursor:crosshair; }
 #canvas[data-mode="select"] [data-photo] { cursor:move; }
 #canvas[data-mode="select"] [data-wall] { cursor:pointer; }
+#canvas[data-mode="select"] [data-component] { cursor:move; }
+#canvas[data-mode="component-place"] #map { cursor:crosshair; }
+#component-library-dialog .component-catalog-controls { display:grid; gap:8px; margin-block:12px; }
+#component-list { display:grid; gap:5px; max-height:40vh; overflow:auto; }
+.rf-derived-obstacle { fill:none; stroke:#bd5830; stroke-width:2; stroke-dasharray:5 2; pointer-events:none; }
 .section-title { display:flex; align-items:center; justify-content:space-between; gap:6px; }
 .section-title button, .rf-actions button, .photo-item-actions button { min-height:30px; padding:3px 7px; font-size:12px; }
 .field label { font-size:12px; margin:0 0 3px; display:block; color:var(--muted); }
@@ -582,6 +587,7 @@ dd { margin-left: 0; color: var(--muted); }
           <button type="button" data-mode="ap" aria-pressed="false" title="放置 AP (A)"><svg class="icon"><use href="#ic-wifi"/></svg>放置 AP</button>
           <button type="button" data-mode="wire" aria-pressed="false" title="绘制布线 (L)"><svg class="icon"><use href="#ic-route"/></svg>绘制布线</button>
           <button type="button" data-mode="photo" aria-pressed="false" title="照片点 (P)"><svg class="icon"><use href="#ic-photo"/></svg>照片点</button>
+          <button type="button" id="component-library"><svg class="icon"><use href="#ic-plan"/></svg>组件</button>
           <button type="button" id="rf-quick" aria-pressed="false" title="Wi-Fi 热力图"><svg class="icon"><use href="#ic-heat"/></svg>热力图</button>
         </div>
         <div class="tool-group history-group" role="group" aria-label="历史">
@@ -594,6 +600,7 @@ dd { margin-left: 0; color: var(--muted); }
             <div class="menu-body layer-body">
               <label><input id="show-axes" type="checkbox" checked>轴网与尺寸</label>
               <label><input id="show-labels" type="checkbox" checked>功能区名称</label>
+              <label><input id="show-components" type="checkbox" checked>标准组件</label>
               <label><input id="show-furniture" type="checkbox" checked>家具与工位</label>
               <label><input id="show-aps" type="checkbox" checked>AP 点位</label>
               <label><input id="show-wires" type="checkbox" checked>布线</label>
@@ -624,6 +631,9 @@ dd { margin-left: 0; color: var(--muted); }
             <g id="rf-heat-layer" pointer-events="none"></g>
             <g id="rf-risk-layer" pointer-events="none"></g>
             <g id="room-highlight" pointer-events="none"></g>
+            <g id="component-facility-layer"></g>
+            <g id="component-structure-layer"></g>
+            <g id="component-furniture-layer"></g>
             <g id="rf-wall-layer" style="display:none"></g>
             <g id="wire-layer"></g>
             <g id="rf-pair-coverage-layer" pointer-events="none"></g>
@@ -634,6 +644,7 @@ dd { margin-left: 0; color: var(--muted); }
             <g id="rf-risk-sources-layer"></g>
             <g id="rf-sample-layer" pointer-events="none"></g>
             <g id="wall-draft" pointer-events="none"></g>
+            <g id="component-draft" pointer-events="none"></g>
             <g id="handles"></g>
             <g id="draft-layer" pointer-events="none"></g>
             <g id="calibration-points" pointer-events="none"></g>
@@ -745,6 +756,8 @@ dd { margin-left: 0; color: var(--muted); }
   <div id="heat-legend" class="heat-legend" aria-label="dBm 色阶"></div>
   <div class="rf-summary" id="rf-summary" role="status"></div>
   <div class="rf-actions">
+    <button type="button" id="rf-calibrate" class="outline" hidden>校准比例</button>
+    <button type="button" id="rf-add-ap" class="outline" data-mode="ap" hidden>放置 AP</button>
     <button type="button" id="sample-mode" class="outline" data-mode="sample">点位读数</button>
     <button type="button" id="open-rf-settings" class="outline">模型设置</button>
   </div>
@@ -831,8 +844,8 @@ dd { margin-left: 0; color: var(--muted); }
     <button type="button" id="export-rf-profile" class="outline">导出 AP 参数 JSON</button>
   </div>
   <div class="rf-section">
-    <div class="section-title"><h3>墙体与门洞</h3><button type="button" id="add-wall" class="outline">＋ 障碍</button></div>
-    <label class="toggle-control"><input id="show-walls" type="checkbox">显示可编辑障碍</label>
+    <div class="section-title"><h3>射频障碍</h3><button type="button" id="add-wall" class="outline">＋ 手工障碍</button></div>
+    <label class="toggle-control"><input id="show-walls" type="checkbox">显示射频障碍</label>
     <p id="wall-summary" class="panel-intro"></p>
     <details id="wall-details"><summary>查看障碍列表</summary><div id="wall-list"></div></details>
   </div>
@@ -909,6 +922,38 @@ dd { margin-left: 0; color: var(--muted); }
     <p id="wall-loss-summary" class="selection-detail"></p>
     <p class="panel-intro">留空时使用材料参考值或未知障碍假设。厚度作为现场记录，计算使用上方 dB 值。</p>
     <div class="form-actions"><button type="submit" class="primary">应用障碍</button><button type="button" id="reshape-wall">重画位置</button><button type="button" id="delete-wall" class="danger">删除障碍</button></div>
+  </form>
+</dialog>
+<dialog id="component-library-dialog" class="editor-dialog" aria-labelledby="component-library-title">
+  <div class="dialog-head"><h2 id="component-library-title">平面图组件</h2><button type="button" data-close="component-library-dialog">关闭</button></div>
+  <div class="component-catalog-controls">
+    <label for="component-add-type">组件类型</label>
+    <select id="component-add-type"></select>
+    <button type="button" id="place-component" class="primary">在图上放置</button>
+    <label for="component-search">查找本图组件</label>
+    <input id="component-search" type="search">
+  </div>
+  <div id="component-list" aria-label="本图组件"></div>
+</dialog>
+<dialog id="component-dialog" class="editor-dialog" aria-labelledby="component-title">
+  <form id="component-form">
+    <div class="dialog-head"><h2 id="component-title">组件属性</h2><button type="button" data-close="component-dialog">关闭</button></div>
+    <div class="rf-grid dialog-grid">
+      <div class="field"><label for="component-name">名称</label><input id="component-name" required maxlength="64"></div>
+      <div class="field"><label for="component-type">类型</label><select id="component-type"></select></div>
+      <div class="field"><label for="component-status">确认状态</label><select id="component-status"><option value="assumed">待确认</option><option value="confirmed">已核对</option></select></div>
+      <div class="field"><label for="component-evidence">图纸或现场依据</label><input id="component-evidence" maxlength="400"></div>
+    </div>
+    <div id="component-fields" class="rf-grid dialog-grid"></div>
+    <p id="component-scale-note" class="panel-intro"></p>
+    <p id="component-model-note" class="panel-intro"></p>
+    <p id="component-error" class="selection-detail" role="status"></p>
+    <div class="form-actions">
+      <button type="submit" class="primary">应用组件</button>
+      <button type="button" id="reshape-component">重画位置</button>
+      <button type="button" id="duplicate-component" hidden>复制摆放</button>
+      <button type="button" id="delete-component" class="danger">删除组件</button>
+    </div>
   </form>
 </dialog>
 <dialog id="import-review" class="editor-dialog">
@@ -1065,8 +1110,16 @@ dd { margin-left: 0; color: var(--muted); }
 
   <script id="layout-data" type="application/json">%%FLOOR_LAYOUT%%</script>
   <script id="project-data" type="application/json">%%FLOOR_PROJECT%%</script>
+  <script id="component-catalog" type="application/json">%%COMPONENT_CATALOG%%</script>
+  <script>%%COMPONENT_MODEL%%</script>
   <script>
 const FloorLayout = JSON.parse(document.getElementById("layout-data").textContent);
+const ComponentModel = createComponentModel(JSON.parse(document.getElementById("component-catalog").textContent));
+
+function propagationObstacles(project) {
+  return project.components?.length ? [...project.rfWalls,...ComponentModel.plan(project.components).obstacles] : project.rfWalls;
+}
+
 const RfCore = (() => {
   "use strict";
 
@@ -1127,6 +1180,8 @@ const RfCore = (() => {
     glass:{label:"普通未镀色玻璃", preset:{"2.4":3,"5":7}, source:sources.watchguard},
     woodDoor:{label:"木门（关闭）", preset:{"2.4":4,"5":6}, source:sources.watchguard},
     steelDoor:{label:"钢门（关闭）", preset:{"2.4":16,"5":28}, source:sources.watchguard},
+    metal:{label:"金属板 / 自定义损耗", preset:{}},
+    block:{label:"砌块 / 自定义损耗", preset:{}},
     door:{label:"关门 / 自定义损耗", preset:{}},
     open:{label:"开门 / 空洞", preset:{"2.4":0,"5":0,"6":0}},
     other:{label:"其他 / 自定义损耗", preset:{}}
@@ -1155,8 +1210,13 @@ const RfCore = (() => {
 
   function prepareWalls(walls, band, settings) {
     return walls.map((wall) => {
-      const {a,b} = wall, data = wallLoss(wall,band,settings);
-      return {...data, id:wall.id, name:wall.name, status:wall.status, material:wall.material,
+      const {a,b,section} = wall, data = wallLoss(wall,band,settings);
+      const fields={...data,id:wall.id,name:wall.name,status:wall.status,material:wall.material};
+      if (section) {
+        const xs=wall.outline.map(point=>point.x), ys=wall.outline.map(point=>point.y);
+        return {...fields,section,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
+      }
+      return {...fields,
         ax:a.x, ay:a.y, dx:b.x-a.x, dy:b.y-a.y, left:Math.min(a.x,b.x), right:Math.max(a.x,b.x),
         top:Math.min(a.y,b.y), bottom:Math.max(a.y,b.y)};
     }).filter(wall => wall.db > 0);
@@ -1186,6 +1246,13 @@ const RfCore = (() => {
     const joints = [];
     for (const wall of walls) {
       if (minX>wall.right || maxX<wall.left || minY>wall.bottom || maxY<wall.top) continue;
+      if (wall.section) {
+        if (ComponentModel.crossesSection(ap,point,wall.section)) {
+          loss+=wall.db;
+          if (details) hits.push(wall);
+        }
+        continue;
+      }
       const denom = rx * wall.dy - ry * wall.dx;
       if (Math.abs(denom) < 1e-7) continue;
       const wx = wall.ax - ap.x, wy = wall.ay - ap.y;
@@ -1303,7 +1370,7 @@ const InterferenceCore = (() => {
   function build(project, band, trialFor = null) {
     const settings = {...project.rfSettings, band, apId: ""};
     const aps = ChannelPlanner.includesBand(project,band) ? project.aps : [];
-    const propagation = RfCore.model(settings, project.rfWalls, aps);
+    const propagation = RfCore.model(settings, propagationObstacles(project), aps);
     const receiverAtAp = {
       ...propagation, settings: {...settings,receiverGainDbi:0}
     };
@@ -1426,6 +1493,7 @@ const ChannelPlanner = (() => {
 
   const defaults = {"2.4":[1,6,11],"5":[36,40,44,48,149,153,157,161],"6":[]};
   const planningEirp = {"2.4":13,"5":17};
+  const planningNote = "通用室内 AP 规划假设。选定型号后可按设备参数调整。";
   const close = {distanceM:5, signalDbm:-45};
   const labels = {cochannel:"同信道争用",overlap:"信道重叠",adjacent:"相邻信道复核",near:"近距复核"};
 
@@ -1446,7 +1514,7 @@ const ChannelPlanner = (() => {
     const rf=RfCore.defaultRf();
     for (const [band,eirpDbm] of Object.entries(planningEirp)) {
       Object.assign(rf.radios[band],{enabled:true,eirpDbm,channelMode:"auto",
-        note:"通用室内 AP 规划假设。选定型号后可按设备参数调整。"});
+        note:planningNote});
     }
     return rf;
   }
@@ -1473,7 +1541,7 @@ const ChannelPlanner = (() => {
   function relevant(project) {
     const {rfSettings:r,interferenceSettings:i}=project;
     return JSON.stringify([r.metresPerPixel,r.assumedApHeightM,r.receiverHeightM,r.receiverGainDbi,r.exponent,
-      r.assumedLossDb,r.threshold,i.minRssiDbm,i.bandMode,i.include6GHz,i.channelPools,project.rfWalls,project.neighborAps,project.surveyPoints,
+      r.assumedLossDb,r.threshold,i.minRssiDbm,i.bandMode,i.include6GHz,i.channelPools,propagationObstacles(project),project.neighborAps,project.surveyPoints,
       project.aps.map(({id,name,x,y,rf})=>[id,name,x,y,rf.heightM, RfCore.bands.map(band=>{
         const radio=rf.radios[band];
         return [radio.enabled,radio.frequencyMHz,RfCore.eirp(radio),mode(radio),
@@ -1663,7 +1731,7 @@ const ChannelPlanner = (() => {
     return result;
   }
 
-  return {defaults,close,mode,newRf,adoptUnconfigured,includesBand,relevant,assign,alerts};
+  return {defaults,close,mode,newRf,adoptUnconfigured,includesBand,relevant,assign,alerts,planningEirp,planningNote};
 })();
 
 const PairCoverage = (() => {
@@ -1813,20 +1881,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   const identity = {schemaVersion: 5, planId: FloorLayout.id, coordinateSystem: "source-image-pixels"};
   const {frame,bounds} = FloorLayout;
   const bridge = () => parent.APDesigner;
-  const viewOptions = ["axes","labels","furniture","aps","wires","photos","walls"];
+  const viewOptions = ["axes","labels","furniture","components","aps","wires","photos","walls"];
   let pointsToCalibrate = [];
   $("floor-title").textContent = $("sheet-title").textContent = FloorLayout.name;
   const modes = {
-    select: "拖动 AP 或布线控制点。滚轮缩放，按空格拖拽平移。",
+    select: "点击组件或对象编辑属性。滚轮缩放，按空格拖拽平移。",
     pan: "拖拽图面进行平移，滚轮缩放。",
     calibrate: "依次点击图上两个已知间距的位置，按 Esc 取消。",
     ap: "点击图面放置 AP，按 Esc 回到选择。",
-    wire: "依次点击路径点。Enter 完成，Backspace 撤回一点，Esc 取消。"
+    wire: "依次点击路径点。Enter 完成，Backspace 撤回一点，Esc 取消。",
+    "component-place": "在图上选择组件位置。按 Esc 取消。"
   };
   const past = [], future = [];
   let project;
   let mode = "select", base = "vector", selected = null, activeRoom = null, vertex = -1;
   let view = {...frame}, draft = [], hover = null, pointer = null, space = false, toastTimer;
+
+  %%COMPONENT_EDITOR%%
 
   function inside(p) {
     return p && typeof p.x === "number" && typeof p.y === "number" &&
@@ -1887,7 +1958,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     const scaleCalibrated = value.scaleCalibrated ?? carry?.scaleCalibrated ?? (FloorLayout.metresPerPixel !== null);
     if (typeof scaleCalibrated !== "boolean") throw new Error("图纸比例状态无效。");
-    return extendValidated(value,{...identity,aps,wires,scaleCalibrated},carry);
+    const scaleReference=txt(value.scaleReference??carry?.scaleReference,240,"比例估算依据");
+    return extendValidated(value,{...identity,aps,wires,scaleCalibrated,...(scaleReference?{scaleReference}:{})},carry);
   }
 
   function svg(name, attrs = {}, content = "") {
@@ -1985,6 +2057,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function setMode(next) {
+    clearComponentPlacement();
     if (next!=="calibrate") pointsToCalibrate=[];
     if (next !== "select") activePhoto="";
     if (next !== "sample") lastSample=null;
@@ -2170,6 +2243,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderAps();
     renderHandles();
     renderDraft();
+    renderComponents();
     renderObjects();
     renderInspector(loadFields);
     renderPhotos(loadFields);
@@ -2197,7 +2271,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("plan-source").style.display = vector ? "none" : "";
     $("vector-btn").setAttribute("aria-pressed", String(vector));
     $("source-btn").setAttribute("aria-pressed", String(!vector));
-    $("show-labels").disabled = $("show-furniture").disabled = !vector;
+    $("show-labels").disabled = !vector;
     updateLayers();
   }
 
@@ -2210,8 +2284,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   function fit() { view = {...frame}; applyView(); }
 
   function renderScale() {
-    $("scale-calibrate").textContent=project.scaleCalibrated?"比例校准":"比例待校准";
-    $("scale-calibrate").classList.toggle("scale-pending",!project.scaleCalibrated);
+    const control=$("scale-calibrate");
+    control.textContent=project.scaleCalibrated?(project.scaleReference?"比例估算":"比例校准"):"比例待校准";
+    control.title=project.scaleReference||"用图上的两点校准实际距离";
+    control.classList.toggle("scale-pending",!project.scaleCalibrated || !!project.scaleReference);
     const marks=$("calibration-points");
     marks.replaceChildren(...pointsToCalibrate.map(point=>svg("circle",{
       cx:point.x,cy:point.y,r:4,fill:"#087566",stroke:"white","stroke-width":1.8
@@ -2254,6 +2330,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     const before=structuredClone(project);
     project.scaleCalibrated=true;
+    delete project.scaleReference;
     project.rfSettings.metresPerPixel=next;
     commit(before);
     $("scale-dialog").close();
@@ -2276,8 +2353,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function clamp(p) {
     return {
-      x: Math.round(Math.max(bounds.left, Math.min(bounds.right, p.x)) * 10) / 10,
-      y: Math.round(Math.max(bounds.top, Math.min(bounds.bottom, p.y)) * 10) / 10
+      x: Math.max(bounds.left, Math.min(bounds.right, Math.round(p.x*10)/10)),
+      y: Math.max(bounds.top, Math.min(bounds.bottom, Math.round(p.y*10)/10))
     };
   }
 
@@ -2384,6 +2461,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const object = event.target.closest("[data-object]");
       const photo = event.target.closest("[data-photo]");
       const wall = event.target.closest("[data-wall]");
+      const component = event.target.closest("[data-component]");
       const riskSource = event.target.closest("[data-risk-source]");
       if (riskSource) {
         start.kind="risk-source";
@@ -2419,6 +2497,15 @@ document.addEventListener("DOMContentLoaded", async () => {
           start.item = current();
           start.offset = {x: start.item.x - p.x, y: start.item.y - p.y};
         }
+      } else if (component) {
+        selected=null;
+        activeRoom=null;
+        vertex=-1;
+        start.kind="component";
+        start.componentId=component.dataset.component;
+        start.componentStart=p;
+        renderInspector(false);
+        renderHandles();
       }
     }
     pointer = start;
@@ -2456,6 +2543,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       renderWires();
       renderHandles();
       renderInspector(false);
+    } else if (pointer.kind === "component") {
+      previewComponentMove(pointer,p);
     }
   }
 
@@ -2466,11 +2555,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     delete canvas.dataset.dragging;
     if (event.type === "pointercancel") {
       if (finished.before) project = finished.before;
+      if (finished.kind==="component") renderComponents(true);
       render(false);
       return;
     }
     const p = mousePoint(event);
-    if (finished.before && finished.moved) {
+    if (finished.kind==="component") {
+      finishComponentMove(finished,p);
+    } else if (finished.before && finished.moved) {
       if (finished.kind === "vertex" && [0, finished.item.points.length - 1].includes(vertex)) {
         const linked = snap(p);
         if (linked) finished.item.points[vertex] = linked;
@@ -2492,6 +2584,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       else if (mode === "wire" && inside(p)) addPoint(p, event.shiftKey);
       else if (mode === "photo" && inside(p)) addPhotoMarker(p);
       else if (mode === "wall") addWallPoint(p);
+      else if (mode === "component-place") placeComponent(p);
       else if (mode === "sample") sampleAt(p);
       else if (mode === "risk-sample") showRiskSample(p);
       else if (mode === "neighbor-place") placeRiskSource("neighbor",p);
@@ -2554,7 +2647,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.querySelectorAll("button[data-mode]").forEach((button) => button.addEventListener("click", () => { setMode(button.dataset.mode); map.focus({preventScroll: true}); }));
   $("vector-btn").addEventListener("click", () => { base = "vector"; updateBase(); });
   $("source-btn").addEventListener("click", () => { base = "source"; updateBase(); });
-  for (const id of ["show-axes", "show-labels", "show-furniture", "show-aps", "show-wires"]) $(id).addEventListener("change", updateLayers);
+  for (const id of ["show-axes", "show-labels", "show-furniture", "show-components", "show-aps", "show-wires"]) $(id).addEventListener("change", updateLayers);
   $("tab-overview").addEventListener("click", () => {setTab("overview");renderRf();});
   $("tab-objects").addEventListener("click", () => {setTab("objects");renderInspector();renderRf();});
   $("tab-photos").addEventListener("click", () => {setTab("photos");renderRf();});
@@ -2848,7 +2941,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function normalizeWall(value) {
     const wall=plain(value,"障碍");
-    const a=coordinatesExt(wall.a,"障碍起点",true), b=coordinatesExt(wall.b,"障碍终点",true);
+    const a=coordinatesExt(wall.a,"障碍起点"), b=coordinatesExt(wall.b,"障碍终点");
     if (distance(a,b)<.75) throw new Error("障碍起点和终点太近。");
     const material=option(wall.material,Object.keys(RfCore.materials),"unknown","墙材");
     const lossDb=normalizeLosses(wall.lossDb);
@@ -2932,8 +3025,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     if (photoSize(imageAssets)>maxPhotoChars) throw new Error("内嵌照片超过 12 MiB 限额。");
     const walls=unique(listOf(value.rfWalls,500,"障碍",carry?.rfWalls??RfCore.defaultWalls()).map(normalizeWall),"障碍");
+    const components=ComponentModel.normalize(value.components===undefined?(carry?.components??[]):value.components,bounds,
+      value.componentVersion===undefined?carry?.componentVersion:value.componentVersion);
     const activeAps=baseProject.aps;
-    return {...baseProject,photoMarkers:markers,imageAssets,rfWalls:walls,
+    return {...baseProject,photoMarkers:markers,imageAssets,rfWalls:walls,componentVersion:ComponentModel.version,components,
       rfSettings:normalizeSettings(value.rfSettings??carry?.rfSettings,activeAps),
       calibration:normalizeCalibration(value.calibration??carry?.calibration), ...normalizeInterference(value,carry)};
   }
@@ -3262,8 +3357,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderWallLayer() {
     const layer=$("rf-wall-layer");
-    layer.style.display=$("show-walls").checked?"":"none";
-    layer.replaceChildren(...project.rfWalls.map(wall=>{
+    const visible=$("show-walls").checked;
+    layer.style.display=visible?"":"none";
+    $("wall-draft").replaceChildren(...(wallPoint?[svg("circle",{class:"model-first",cx:wallPoint.x,cy:wallPoint.y,r:4})]:[]));
+    if (!visible) return;
+    const manual=project.rfWalls.map(wall=>{
       const coordinates={x1:wall.a.x,y1:wall.a.y,x2:wall.b.x,y2:wall.b.y};
       const group=svg("g",{"data-wall":wall.id,class:"wall-object"});
       group.append(svg("title",{},wall.name+" · "+RfCore.materials[wall.material].label),
@@ -3271,13 +3369,27 @@ document.addEventListener("DOMContentLoaded", async () => {
         svg("line",{...coordinates,class:"model-wall"+(wall.material==="open"?" open":"")+
           (wall.status==="confirmed"?" confirmed":"")+(activeWall===wall.id?" active":"")}));
       return group;
-    }));
-    $("wall-draft").replaceChildren(...(wallPoint?[svg("circle",{class:"model-first",cx:wallPoint.x,cy:wallPoint.y,r:4})]:[]));
+    });
+    const active=ComponentModel.plan(project.components).obstacles.filter(item=>
+      RfCore.wallLoss(item,project.rfSettings.band,project.rfSettings).db>0);
+    const derived=active.map(item=>{
+      const attrs={class:"rf-derived-obstacle","data-rf-component":item.componentId};
+      if (item.section?.round) {
+        return svg("ellipse",{...attrs,cx:item.x,cy:item.y,rx:item.width/2,ry:item.depth/2,
+          transform:"rotate("+item.angle+" "+item.x+" "+item.y+")"});
+      }
+      if (item.section) {
+        return svg("polygon",{...attrs,points:item.outline.map(p=>p.x+","+p.y).join(" ")});
+      }
+      return componentLine(item.a,item.b,attrs);
+    });
+    layer.replaceChildren(...derived,...manual);
   }
 
   function rfSignature(settings) {
     const {opacity,visible,...calculation}=settings;
-    return JSON.stringify([calculation,ChannelPlanner.includesBand(project,settings.band),project.aps.map(({id,name,x,y,rf})=>({id,name,x,y,rf})),project.rfWalls]);
+    return JSON.stringify([calculation,ChannelPlanner.includesBand(project,settings.band),
+      project.aps.map(({id,name,x,y,rf})=>({id,name,x,y,rf})),propagationObstacles(project)]);
   }
 
   function heatStatus(text,ready=false) {
@@ -3300,6 +3412,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const assumed=heatWorld.radios.filter(ap=>ap.radio.status==="assumed" || ap.heightAssumed).length;
     const uncertain=heatWorld.walls.filter(wall=>wall.fallback||wall.status==="assumed").length;
     return bandLabel(settings.band)+" · "+info.aps+" 个 AP · "+area+"% 网格达到 "+settings.threshold+" dBm"+
+      (project.scaleReference?"\n比例估算依据："+project.scaleReference:"")+
       (assumed||uncertain?"\n含 "+assumed+" 个 AP、"+uncertain+" 段障碍的规划假设。":"")+
       (settings.showWeakOnly?"\n仅显示低于门限的区块。":"");
   }
@@ -3317,7 +3430,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       heatKey=signature;
       heatToken+=1;
       heatInfo=null; heatImage=""; heatInProgress=false;
-      heatWorld=RfCore.model(settings,project.rfWalls,ChannelPlanner.includesBand(project,settings.band)?project.aps:[]);
+      heatWorld=RfCore.model(settings,propagationObstacles(project),ChannelPlanner.includesBand(project,settings.band)?project.aps:[]);
     }
     drawHeatImage();
     if (!heatWorld.radios.length) {
@@ -3380,8 +3493,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const {band}=project.rfSettings;
     $("radio-list").replaceChildren(...(project.aps.length?project.aps.map(ap=>{
       const radio=ap.rf?.radios[band], power=RfCore.eirp(radio);
+      const generic=radio?.note===ChannelPlanner.planningNote && power===ChannelPlanner.planningEirp[band];
+      const basis=radio?.status==="confirmed"?"已核对":generic?"通用室内假设":"规划假设";
       const summary=!RfCore.within(ap)?"室内范围外":
-        power!==null?dBm(power)+" EIRP · "+(radio.status==="assumed"?"假设":"已核对"):
+        power!==null?dBm(power)+" EIRP · "+basis:
         (radio?.enabled?"缺工作功率":"未启用");
       const button=element("button","","radio-row");
       button.type="button"; button.dataset.radioAp=ap.id;
@@ -3395,6 +3510,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const settings=project.rfSettings;
     $("rf-show").checked=settings.visible && project.scaleCalibrated;
     $("rf-show").disabled=$("sample-mode").disabled=!project.scaleCalibrated;
+    $("rf-calibrate").hidden=project.scaleCalibrated;
+    $("rf-add-ap").hidden=!project.scaleCalibrated || project.aps.length>0;
     $("rf-quick").setAttribute("aria-pressed",String(!$("rf-panel").hidden));
     for (const option of $("rf-band").options) option.disabled=!ChannelPlanner.includesBand(project,option.value);
     $("rf-band").value=settings.band;
@@ -3403,16 +3520,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("rf-threshold").value=settings.threshold;
     $("rf-opacity").value=settings.opacity;
     $("rf-weak").checked=settings.showWeakOnly;
-    $("wall-summary").textContent=project.rfWalls.length+" 段障碍 · "+project.rfWalls.filter(wall=>wall.status==="assumed").length+" 段待复核";
-    $("wall-list").replaceChildren(...project.rfWalls.map(wall=>{
+    const modelObstacles=ComponentModel.plan(project.components).obstacles;
+    const componentLosses=new Map(modelObstacles.map(item=>[
+      item.componentId,RfCore.wallLoss(item,settings.band,settings)]));
+    const componentObstacles=project.components.filter(item=>componentLosses.has(item.id));
+    const manualLosses=new Map(project.rfWalls.map(wall=>[wall.id,RfCore.wallLoss(wall,settings.band,settings)]));
+    const activeCount=losses=>[...losses.values()].filter(loss=>loss.db>0).length;
+    $("wall-summary").textContent=bandLabel(settings.band)+" · "+activeCount(componentLosses)+
+      " 个标准组件和 "+activeCount(manualLosses)+" 段手工障碍参与衰减";
+    const obstacleRows=(items,losses,isComponent)=>items.map(wall=>{
+      const loss=losses.get(wall.id);
       const button=element("button","","radio-row");
       button.type="button";
-      button.dataset.wallRow=wall.id;
-      button.append(element("span",wall.name,"object-name"),element("small",RfCore.materials[wall.material].label));
-      button.addEventListener("click",()=>openWall(wall.id));
+      if (isComponent) button.dataset.rfComponentRow=wall.id;
+      else button.dataset.wallRow=wall.id;
+      button.append(element("span",wall.name,"object-name"),element("small",
+        (isComponent?"组件":"手工")+" · "+db(loss.db??0)+(loss.fallback?" · 场景假设":"")));
+      button.addEventListener("click",()=>isComponent?openComponent(wall.id):openWall(wall.id));
       return button;
-    }));
-    if (!project.rfWalls.length) $("wall-list").append(element("p","暂无障碍。","empty"));
+    });
+    $("wall-list").replaceChildren(...obstacleRows(componentObstacles,componentLosses,true),
+      ...obstacleRows(project.rfWalls,manualLosses,false));
+    if (!componentObstacles.length && !project.rfWalls.length) $("wall-list").append(element("p","本图暂无射频障碍。","empty"));
     renderLegend();
     renderRadioRows();
     renderWallLayer();
@@ -3463,7 +3592,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function appendExportLegend(drawing) {
-    drawing.querySelectorAll("#rf-wall-layer, #rf-sample-layer, #wall-draft, #photo-layer, #calibration-points")
+    drawing.querySelectorAll("#rf-wall-layer, #rf-sample-layer, #wall-draft, #component-draft, .component-hit, #photo-layer, #calibration-points")
       .forEach(layer=>layer.remove());
     const group=drawing.querySelector("#rf-heat-layer");
     if (!group?.querySelector("image")) { group?.remove(); return; }
@@ -3503,7 +3632,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     $("rf-opacity").addEventListener("change",event=>setRfSettings({opacity:Number(event.target.value)}));
     $("rf-weak").addEventListener("change",event=>setRfSettings({showWeakOnly:event.target.checked}));
-    $("show-walls").addEventListener("change",renderWallLayer);
+    $("show-walls").addEventListener("change",()=>{renderWallLayer();bridge()?.viewChanged(FloorLayout.id);});
+    $("rf-calibrate").addEventListener("click",()=>setMode("calibrate"));
     $("add-wall").addEventListener("click",()=>{setMode("wall");map.focus({preventScroll:true});});
     $("edit-selected-radio").addEventListener("click",()=>{
       if (selected?.type==="ap") openRadio(selected.id,project.rfSettings.band);
@@ -3680,7 +3810,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function addWallPoint(point) {
-    if (!RfCore.within(point)) { notice("请在室内范围内选障碍端点。"); return; }
+    if (!inside(point)) { notice("请在图纸范围内选障碍端点。"); return; }
     const next=clamp(point);
     if (!wallPoint) {
       wallPoint=next;
@@ -4343,7 +4473,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (addedPreset) openPresetHeat(incoming.rfSettings, addedPreset);
     }
     const groups=[{title:"工程对象",notes:[]}];
-    for (const [field,label] of [["aps","AP"],["wires","布线"],["photoMarkers","照片点"],["rfWalls","射频障碍"],["neighborAps","周边 AP"],["surveyPoints","实测点"]]) {
+    for (const [field,label] of [["aps","AP"],["wires","布线"],["photoMarkers","照片点"],["rfWalls","射频障碍"],
+      ["components","平面图组件"],["neighborAps","周边 AP"],["surveyPoints","实测点"]]) {
       const {added,edited,deleted}=compareItems(project[field],incoming[field]);
       groups[0].notes.push(label+"："+incoming[field].length+" 个 · 新增 "+added+" · 修改 "+edited+" · 移除 "+deleted);
     }
@@ -4586,7 +4717,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cfg.exponent,cfg.assumedLossDb,cfg.threshold,project.interferenceSettings.minRssiDbm,
       project.interferenceSettings.localMarginDb,ChannelPlanner.includesBand(project,cfg.band),
       project.aps.map(({id,name,x,y,rf})=>[id,name,x,y,rf.heightM,rf.radios[cfg.band]]),
-      cfg.assumedApHeightM,project.rfWalls,project.neighborAps,[...candidates]]);
+      cfg.assumedApHeightM,propagationObstacles(project),project.neighborAps,[...candidates]]);
     if (signature!==riskSignature) {
       riskWorld=InterferenceCore.build(project,cfg.band,candidates);
       riskSignature=signature;
@@ -5445,6 +5576,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   initPhotos();
   initRf();
+  initComponents();
   initImport();
   initCatalog();
   initBulkEditor();
@@ -5478,6 +5610,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     action(id) { $(id).click(); },
     deactivate() {
       if (pointer?.before) project=pointer.before;
+      if (pointer?.kind==="component") renderComponents(true);
       pointer=null; space=false;
       delete canvas.dataset.space;
       delete canvas.dataset.dragging;

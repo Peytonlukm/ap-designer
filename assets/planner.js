@@ -16,7 +16,8 @@
   const editor = new TextDecoder().decode(Uint8Array.from(atob($("editor-template").textContent.trim()), ch=>ch.charCodeAt(0)));
   const page = document.documentElement.cloneNode(true);
   const frames = new Map();
-  let state, queuedImport = [], importing = false, noticeTimer, draftTimer, draftDB, draftKey;
+  let state, queuedImport = [], importing = false, resetting = false, noticeTimer, draftTimer, draftDB, draftKey;
+  let draftGeneration = null;
   let writeQueue = Promise.resolve();
 
   function notice(message) {
@@ -65,6 +66,16 @@
       note:String(room.note||"").slice(0,500),x:number(room.x),y:number(room.y),shape};
   }
 
+  function normalizeAnnotation(annotation) {
+    const type=annotation?.type;
+    if (!["outline","axis","dimension","entry"].includes(type)) throw new Error("底图标注类型无效。");
+    const point = p => ({x:number(p?.x),y:number(p?.y)});
+    const points=list(annotation.points,100,"底图标注").map(point);
+    if (points.length < (type==="outline"?3:2)) throw new Error("底图标注缺少坐标。");
+    return {type,points,name:String(annotation.name??"").slice(0,80),
+      label:annotation.label ? point(annotation.label) : null};
+  }
+
   function normalizeFloor(floor) {
     if (!/^[A-Za-z0-9_-]{1,80}$/.test(floor?.id??"") || typeof floor.name!=="string" || !floor.name.trim())
       throw new Error("图纸标识或名称无效。");
@@ -90,6 +101,7 @@
       metresPerPixel:metres,source:{...source,href:floor.source.href},
       rooms:list(floor.rooms??[],500,"房间").map(normalizeRoom),
       walls:list(floor.walls??[],500,"墙体"),
+      annotations:list(floor.annotations??[],500,"底图标注").map(normalizeAnnotation),
       redraw:floor.redraw===true,
       legacyId:typeof floor.legacyId==="string"?floor.legacyId:"",
       legacyArt:typeof floor.legacyArt==="string"?floor.legacyArt.slice(0,2000000):"",
@@ -150,21 +162,40 @@
     return [...doc.documentElement.children].map(safeSvgMarkup).join("");
   }
 
+  function annotationArt({type,points,name,label}) {
+    const coordinates=points.map(p=>p.x+","+p.y).join(" ");
+    const outline=type==="outline";
+    const anchor=label??points[Math.floor(points.length/2)];
+    const text=name?'<text x="'+anchor.x+'" y="'+(anchor.y-4)+'" text-anchor="middle" font-size="10" fill="#35525a" stroke="#fff" stroke-width="2.5" paint-order="stroke">'+escape(name)+'</text>':"";
+    const line='<'+(outline?"polygon":"polyline")+' points="'+coordinates+'" fill="'+(outline?"#edf2f2":"none")+
+      '" stroke="#70878a" stroke-width="1"'+(type==="axis"?' stroke-dasharray="4 4"':"")+'/>';
+    if (type!=="entry") return {line,text};
+    const tip=points.at(-1), previous=points.at(-2);
+    const angle=Math.atan2(tip.y-previous.y,tip.x-previous.x)*180/Math.PI;
+    return {line:line+'<path d="M 0 0 L -7 -3 L -7 3 Z" fill="#35525a" transform="translate('+tip.x+' '+tip.y+') rotate('+angle+')"/>',text};
+  }
+
   function floorArt(floor) {
     const paper='<rect class="paper" '+rectMarkup(floor.frame)+'/>';
     const source=imageMarkup(floor.source,"plan-source");
     if (floor.legacyArt) return paper+legacyVector(floor.legacyArt)+source;
     const rooms=floor.rooms.map(room=>'<polygon points="'+escape(room.shape)+'" fill="#e3eeec" fill-opacity="'+
-      (floor.redraw?".75":".28")+'" stroke="#a5beba" stroke-width=".8"/>').join("");
+      (floor.redraw?".75":".09")+'" stroke="'+(floor.redraw?"#a5beba":"none")+'" stroke-width=".8"/>').join("");
     const walls=floor.walls.filter(w=>w.material!=="open").map(wall=>
       '<line x1="'+number(wall.a?.x)+'" y1="'+number(wall.a?.y)+'" x2="'+number(wall.b?.x)+'" y2="'+number(wall.b?.y)+
       '" stroke="#35525a" stroke-width="'+(floor.redraw?2:1.1)+'" stroke-linecap="round"/>').join("");
     const labels=floor.rooms.map(room=>'<text x="'+room.x+'" y="'+room.y+
       '" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#143d40" stroke="#fff" stroke-width="2.5" paint-order="stroke">'+
       escape(room.name)+"</text>").join("");
+    const axes=[], fixtures=[], notes=[];
+    for (const annotation of floor.annotations) {
+      const {line,text}=annotationArt(annotation);
+      if (["axis","dimension"].includes(annotation.type)) axes.push(line+text);
+      else { fixtures.push(line); notes.push(text); }
+    }
     const underlay=floor.redraw?"":imageMarkup(floor.source);
-    return paper+'<g id="plan-vector">'+underlay+'<g id="axes"></g>'+rooms+walls+
-      '<g id="labels">'+labels+'</g><g id="furniture"></g><g id="millwork"></g></g>'+source;
+    return paper+'<g id="plan-vector">'+underlay+'<g id="axes">'+axes.join("")+'</g>'+rooms+walls+
+      fixtures.join("")+'<g id="labels">'+labels+notes.join("")+'</g><g id="furniture"></g><g id="millwork"></g></g>'+source;
   }
 
   function editorDocument(floor) {
@@ -310,23 +341,87 @@
     });
   }
 
+  function writeDraft(snapshot, reset = false) {
+    return new Promise((resolve,reject)=>{
+      const tx=draftDB.transaction("drafts","readwrite");
+      const drafts=tx.objectStore("drafts");
+      const read=drafts.get(draftKey);
+      let nextGeneration;
+      read.onsuccess=()=>{
+        const latestGeneration=read.result?.draftGeneration??null;
+        if (!reset && latestGeneration!==draftGeneration) return;
+        nextGeneration=reset?crypto.randomUUID():draftGeneration;
+        drafts.put({...snapshot,draftGeneration:nextGeneration},draftKey);
+      };
+      tx.oncomplete=()=>{
+        if (nextGeneration===undefined) { resolve(false); return; }
+        draftGeneration=nextGeneration;
+        resolve(true);
+      };
+      tx.onabort=tx.onerror=()=>reject(new Error("本机草稿写入失败。"));
+    });
+  }
+
   function scheduleDraft() {
-    if (!state) return;
+    if (!state || resetting) return;
     clearTimeout(draftTimer);
     draftTimer=setTimeout(()=>{
       if (!draftDB) {
         api(frames.get(state.activeFloorId))?.storageStatus("可保存为离线 HTML");
         return;
       }
-      writeQueue=writeQueue.then(()=>new Promise(resolve=>{
-        const tx=draftDB.transaction("drafts","readwrite");
-        tx.objectStore("drafts").put(state,draftKey);
-        tx.oncomplete=()=>resolve(true);
-        tx.onerror=tx.onabort=()=>resolve(false);
-      })).catch(()=>false).then(ok=>{
-        api(frames.get(state.activeFloorId))?.storageStatus(ok?"工程草稿已存到本机":"草稿写入失败，请保存 HTML");
+      writeQueue=writeQueue.then(()=>resetting?true:writeDraft(state)).then(ok=>{
+        if (!resetting)
+          api(frames.get(state.activeFloorId))?.storageStatus(ok?"工程草稿已存到本机":"草稿已由另一个页面初始化，请保存 HTML");
+      }).catch(()=>{
+        if (!resetting) api(frames.get(state.activeFloorId))?.storageStatus("草稿写入失败，请保存 HTML");
       });
     },200);
+  }
+
+  function embeddedProject() {
+    return normalizeState(JSON.parse($("ap-designer-data").textContent));
+  }
+
+  function initializedProject() {
+    const baseline=embeddedProject();
+    for (const floor of baseline.floors) {
+      const original=floor.project;
+      floor.project={
+        schemaVersion:original.schemaVersion, coordinateSystem, planId:floor.id,
+        aps:[], wires:[], rfWalls:floor.walls,
+        scaleCalibrated:original.scaleCalibrated??(floor.metresPerPixel!==null),
+        scaleReference:original.scaleReference,
+        rfSettings:{metresPerPixel:original.rfSettings?.metresPerPixel},
+        componentVersion:original.componentVersion, components:original.components
+      };
+      if (floor.view) floor.view={...floor.view,frame:floor.frame,base:"vector",panel:"overview"};
+    }
+    return baseline;
+  }
+
+  async function confirmReset() {
+    if (!state || resetting || importing || !$("reset-dialog").open) return;
+    resetting=true;
+    $("confirm-reset").disabled=$("cancel-reset").disabled=true;
+    $("reset-error").textContent="";
+    clearTimeout(draftTimer);
+    try {
+      const next=initializedProject();
+      await writeQueue;
+      if (draftDB) await writeDraft(next,true);
+      for (const id of frames.keys()) unload(id);
+      state=next;
+      queuedImport=[];
+      $("reset-dialog").close();
+      activate(state.activeFloorId,true);
+      notice(draftDB?"工程已初始化。":"工程已初始化。保存 HTML 可保留此次初始化的结果。");
+    } catch (error) {
+      $("reset-error").textContent=error.message;
+    } finally {
+      resetting=false;
+      $("confirm-reset").disabled=$("cancel-reset").disabled=false;
+    }
   }
 
   function scriptData(raw, id) {
@@ -381,10 +476,12 @@
   async function offerImport(event) {
     const file=event.target.files?.[0];
     event.target.value="";
-    if (!file || !state || importing) return;
+    if (!file || !state || importing || resetting) return;
     try {
       if (file.size>250*1024*1024) throw new Error("导入文件超过 250 MiB。");
-      queuedImport=incomingFloors(await file.text(),file.name);
+      const prior=state, raw=await file.text();
+      if (resetting || state!==prior || $("reset-dialog").open) return;
+      queuedImport=incomingFloors(raw,file.name);
       if (!queuedImport.length || state.floors.length+queuedImport.length>30)
         throw new Error("该导入没有图纸，或图纸总数将超过 30 张。");
       $("import-list").replaceChildren(...queuedImport.map(floor=>{
@@ -452,6 +549,13 @@
 
   $("add-project").addEventListener("click",()=>$("project-file").click());
   $("project-file").addEventListener("change",offerImport);
+  $("reset-project").addEventListener("click",()=>{
+    if (!state || importing || resetting) return;
+    $("reset-error").textContent="";
+    $("reset-dialog").showModal();
+  });
+  $("confirm-reset").addEventListener("click",confirmReset);
+  $("reset-dialog").addEventListener("cancel",event=>{if(resetting)event.preventDefault();});
   $("confirm-import").addEventListener("click",confirmImport);
   $("import-dialog").addEventListener("cancel",event=>{if(importing)event.preventDefault();});
   $("import-dialog").addEventListener("close",()=>{if(!importing)queuedImport=[];});
@@ -472,12 +576,14 @@
 
   async function boot() {
     try {
-      const embedded=normalizeState(JSON.parse($("ap-designer-data").textContent));
+      const embedded=embeddedProject();
       draftKey=location.pathname+"::"+embedded.documentId;
       draftDB=await draftAccess();
       const saved=await draftRead().catch(()=>null);
+      draftGeneration=saved?.draftGeneration??null;
       try { state=saved?normalizeState(saved):embedded; } catch { state=embedded; }
       activate(state.activeFloorId);
+      $("reset-project").disabled=false;
       document.body.dataset.ready="true";
     } catch (error) { notice(error.message); }
   }

@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from PIL import Image, ImageOps
+import component_model
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
@@ -26,9 +27,9 @@ HTML_DATA = re.compile(
 )
 MATERIALS = {
     "unknown", "drywall", "brick", "concrete", "glass",
-    "woodDoor", "steelDoor", "door", "open", "other",
+    "woodDoor", "steelDoor", "door", "open", "other", "metal", "block",
 }
-OBJECT_FIELDS = {"ap": "aps", "wire": "wires", "wall": "rfWalls"}
+OBJECT_FIELDS = {"ap": "aps", "wire": "wires", "wall": "rfWalls", "component": "components"}
 
 
 def new_id(prefix):
@@ -175,6 +176,16 @@ class Sheet:
             lossDb={band:row.get("lossDb", {}).get(band) for band in ("2.4","5","6")},
         )
 
+    def annotation(self, row):
+        kind = component_model.choice(row["type"], ("outline", "axis", "dimension", "entry"), "annotation type")
+        points = [self.point(pair) for pair in row["points"]]
+        minimum = 3 if kind == "outline" else 2
+        if not minimum <= len(points) <= 100:
+            raise ValueError("Annotation has an invalid number of points.")
+        name = component_model.text_value(row.get("name", ""), "Annotation name", 80)
+        anchor = self.point(row["label"]) if "label" in row else None
+        return dict(type=kind, name=name, points=points, label=anchor)
+
 
 def image_floor(data, root):
     source = data["source"]
@@ -188,16 +199,40 @@ def image_floor(data, root):
         if len(features)>500 or len(set(r["id"] for r in features))!=len(features):
             raise ValueError(f"{name} IDs must be unique and each floor supports at most 500.")
     ratio = sheet.calibrate(data.get("scale"))
-    return dict(
+    scale_reference = component_model.text_value(
+        (data.get("scale") or {}).get("estimateSource", ""), "Scale estimate source", 240)
+    components = component_model.trace_components(data.get("components", []), sheet)
+    annotations = [sheet.annotation(row) for row in data.get("annotations", [])]
+    if len(annotations) > 500:
+        raise ValueError("A drawing supports up to 500 annotations.")
+    aps = [
+        dict(id=checked_id(row["id"], "AP ID"),name=nonempty(row["name"],"AP name",64),
+             note=component_model.text_value(row.get("note",""),"AP note",400),**sheet.point(row["point"]))
+        for row in data.get("aps", [])
+    ]
+    has_structure = walls or any(component_model.TYPES[x["type"]]["family"] in ("wall","column","facility")
+                                 for x in components)
+    project=dict(schemaVersion=5,planId=identifier,coordinateSystem=COORDS,scaleCalibrated=ratio is not None,
+                 aps=aps,wires=[],rfWalls=walls,componentVersion=component_model.VERSION,components=components)
+    if scale_reference:
+        project["scaleReference"]=scale_reference
+    if data.get("showHeat") is True:
+        project["rfSettings"]={"visible":True,"opacity":.36}
+    floor = dict(
         id=identifier,name=nonempty(data.get("name",path.stem),"Floor name"),
         frame=dict(x=0,y=0,width=sheet.width+36,height=sheet.height+78),
         bounds=bounds, footprint=sheet.rect(data.get("coverage",sheet.crop)),
         excluded=[list(sheet.rect(box).values()) for box in data.get("exclude",[])],
         source=dict(x=sheet.x,y=sheet.y,width=sheet.width,height=sheet.height,href=image_payload(sheet.image)),
-        rooms=rooms,walls=walls,metresPerPixel=ratio,redraw=data.get("redraw") is True and bool(walls),
-        project=dict(schemaVersion=5,planId=identifier,coordinateSystem=COORDS,scaleCalibrated=ratio is not None,
-                     aps=[],wires=[],rfWalls=walls),
+        rooms=rooms,walls=walls,annotations=annotations,metresPerPixel=ratio,
+        redraw=data.get("redraw") is True and bool(has_structure),
+        project=project,
     )
+    if len(aps)>2000 or len({ap["id"] for ap in aps})!=len(aps):
+        raise ValueError("AP IDs must be unique and each drawing supports up to 2000 APs.")
+    if data.get("showRoomLabels") is False:
+        floor["view"]={"frame":floor["frame"],"layers":{"labels":False}}
+    return floor
 
 
 def default_floors(paths):
@@ -225,6 +260,7 @@ def build_project(args):
         manifest=loads(args.manifest.read_text(encoding="utf-8-sig"))
         if manifest.get("version")!=1:
             raise ValueError("Use input manifest version 1.")
+        component_model.check_version(manifest.get("componentVersion", component_model.VERSION))
         root=args.manifest.resolve().parent
     definitions=[*manifest.get("floors",[]), *default_floors(args.inputs)]
     if not 1 <= len(definitions) <= 30:
@@ -250,7 +286,15 @@ def write_project(state, output):
     if output.suffix.lower() not in (".html",".htm"):
         raise ValueError("Output path must use the .html extension.")
     layout=(ASSETS/"planner.html").read_text(encoding="utf-8")
-    editor=base64.b64encode((ASSETS/"editor.html").read_bytes()).decode("ascii")
+    editor_source=(ASSETS/"editor.html").read_text(encoding="utf-8")
+    editor_parts={
+        "%%COMPONENT_CATALOG%%":dumps(component_model.CATALOG,ensure_ascii=False).replace("<",r"\u003c"),
+        "%%COMPONENT_MODEL%%":(ASSETS/"components.js").read_text(encoding="utf-8"),
+        "%%COMPONENT_EDITOR%%":(ASSETS/"component-editor.js").read_text(encoding="utf-8"),
+    }
+    for placeholder, content in editor_parts.items():
+        editor_source=editor_source.replace(placeholder,content)
+    editor=base64.b64encode(editor_source.encode("utf-8")).decode("ascii")
     runtime=(ASSETS/"planner.js").read_text(encoding="utf-8")
     payload=dumps(state,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
     values={"%%PROJECT%%":payload,"%%EDITOR%%":editor,"%%APP%%":runtime}
@@ -277,11 +321,11 @@ def apply_patch(state, patch):
     floor=next((row for row in state["floors"] if row["id"]==identifier),None)
     if floor is None:
         raise ValueError(f"Floor ID {identifier!r} does not exist.")
-    project=floor["project"]
+    project=deepcopy(floor["project"])
     for change in patch["operations"]:
         kind,op=change["type"],change["op"]
         if kind not in OBJECT_FIELDS or op not in ("add","update","remove"):
-            raise ValueError("Use add, update or remove for ap, wire or wall.")
+            raise ValueError("Use add, update or remove for ap, wire, wall or component.")
         field=OBJECT_FIELDS[kind]
         items=project.setdefault(field,[])
         target=checked_id(change["id"],"Object ID")
@@ -303,6 +347,8 @@ def apply_patch(state, patch):
         if not isinstance(values,dict) or "id" in values:
             raise ValueError("The values object cannot change the target object ID.")
         defaults=dict(id=target,name=target,type="",note="")
+        if kind=="component":
+            defaults=dict(id=target)
         if kind=="wire":
             defaults["style"]="solid"
         if kind=="wall":
@@ -312,7 +358,8 @@ def apply_patch(state, patch):
             items.append(item)
         else:
             items[pos]=item
-    validate_objects(floor)
+    validate_objects({**floor,"project":project})
+    floor["project"]=project
     state["activeFloorId"]=identifier
     state["documentId"]=new_id("project")
     return state
@@ -348,6 +395,10 @@ def validate_objects(floor):
         check_point(wall["b"])
         if wall["material"] not in MATERIALS or wall["a"]==wall["b"]:
             raise ValueError("Invalid wall material or endpoints.")
+    if "components" in project:
+        component_model.check_version(project.get("componentVersion",component_model.VERSION))
+        project["componentVersion"]=component_model.VERSION
+        project["components"]=component_model.normalize_components(project["components"],bounds)
 
 
 def main():
@@ -380,7 +431,8 @@ def main():
             state=load_project(args.project)
             print(dumps([{"floorId":f["id"],"name":f["name"],"bounds":f["bounds"],
                           "scaleCalibrated":f["project"].get("scaleCalibrated"),"aps":f["project"]["aps"],
-                          "wires":f["project"]["wires"]} for f in state["floors"]],ensure_ascii=True,indent=2))
+                          "wires":f["project"]["wires"],"components":f["project"].get("components",[])}
+                         for f in state["floors"]],ensure_ascii=True,indent=2))
         elif args.mode=="edit":
             state=apply_patch(load_project(args.project),loads(args.patch.read_text(encoding="utf-8-sig")))
             write_project(state,args.output)

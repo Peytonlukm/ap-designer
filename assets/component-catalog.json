@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "types": {
+    "wall.unknown": {"family":"wall","label":"材质待确认的墙","material":"unknown","stroke":"#52676e","dash":"5 3"},
+    "wall.concrete": {"family":"wall","label":"混凝土墙","material":"concrete","stroke":"#263b44"},
+    "wall.brick": {"family":"wall","label":"砖墙","material":"brick","stroke":"#9b5444"},
+    "wall.drywall": {"family":"wall","label":"石膏板隔墙","material":"drywall","stroke":"#64738e"},
+    "wall.glass": {"family":"wall","label":"玻璃隔断","material":"glass","stroke":"#27829b"},
+    "wall.metal": {"family":"wall","label":"金属板隔墙","material":"metal","stroke":"#50667a"},
+    "wall.block": {"family":"wall","label":"砌块墙","material":"block","stroke":"#866d61"},
+    "door.single": {"family":"door","label":"单开平开门","stroke":"#45646c"},
+    "door.double": {"family":"door","label":"双开平开门","stroke":"#45646c"},
+    "door.opening": {"family":"door","label":"无门扇的门洞","stroke":"#66828a"},
+    "door.unknown": {"family":"door","label":"门型待确认的开口","stroke":"#a2642b"},
+    "door.sliding": {"family":"door","label":"推拉门","stroke":"#45646c"},
+    "door.roller": {"family":"door","label":"卷帘门","stroke":"#45646c"},
+    "window.glazing": {"family":"window","label":"外窗 / 连续窗带","stroke":"#217b9a","fill":"#dceff4"},
+    "window.internal": {"family":"window","label":"室内观察窗","stroke":"#427f8e","fill":"#e5f1f3"},
+    "column.rect": {"family":"column","label":"矩形结构柱","stroke":"#263b44","fill":"#576870"},
+    "column.round": {"family":"column","label":"圆形 / 椭圆结构柱","stroke":"#263b44","fill":"#576870"},
+    "facility.stair": {"family":"facility","label":"楼梯","stroke":"#536773","fill":"#edf1f3"},
+    "facility.lift": {"family":"facility","label":"电梯井","stroke":"#536773","fill":"#edf1f3"},
+    "facility.shaft": {"family":"facility","label":"管道井 / 设备井","stroke":"#536773","fill":"#edf1f3"},
+    "facility.ramp": {"family":"facility","label":"坡道","stroke":"#536773","fill":"#edf1f3"},
+    "desk.single": {"family":"furniture","label":"单人工位","stroke":"#638487","fill":"#edf4f1"},
+    "furniture.meeting": {"family":"furniture","label":"会议桌椅组","stroke":"#638487","fill":"#edf4f1"},
+    "furniture.booth": {"family":"furniture","label":"卡座","stroke":"#707895","fill":"#ebedf5"},
+    "furniture.sofa": {"family":"furniture","label":"沙发","stroke":"#707895","fill":"#ebedf5"},
+    "furniture.counter": {"family":"furniture","label":"台柜","stroke":"#8c7960","fill":"#f3eee4"},
+    "furniture.storage": {"family":"furniture","label":"柜体 / 储物架","stroke":"#8c7960","fill":"#f3eee4"},
+    "furniture.rack": {"family":"furniture","label":"设备机柜","stroke":"#626d84","fill":"#edf0f5"},
+    "furniture.chair": {"family":"furniture","label":"独立座椅","stroke":"#638487","fill":"#edf4f1"}
+  },
+  "materials": {
+    "door": ["unknown", "woodDoor", "steelDoor", "door", "other"],
+    "window": ["unknown", "glass", "other"],
+    "column": ["unknown", "concrete", "brick", "metal", "other"]
+  }
+}

@@ -42,6 +42,9 @@
     dialog footer { display:flex; gap:5px; justify-content:flex-end; margin-top:10px; }
     .primary { background:#0c6157; color:white; }
     .primary:hover:not(:disabled) { background:#094a42; }
+    .danger { background:#a3322c; color:white; }
+    .danger:hover:not(:disabled) { background:#852922; }
+    #reset-error { color:#a3322c; }
     @media(max-width:530px) { header { padding:5px 9px; column-gap:8px; } #project-title { display:none; } .tabs { padding-inline:7px; } .tools button,.menu > summary { font-size:12px; } }
   </style>
 </head>
@@ -50,6 +53,7 @@
     <div class="identity"><span class="mark" aria-hidden="true">AP</span><h1>AP Designer</h1><p id="project-title"></p></div>
     <div class="tools">
       <button id="add-project" type="button">导入工程</button>
+      <button id="reset-project" type="button" disabled>初始化工程</button>
       <input id="project-file" type="file" accept=".html,.htm,.json,application/json,text/html" hidden>
       <input id="profile-file" type="file" accept=".json,application/json" hidden>
       <details class="menu" id="menu">
@@ -75,6 +79,15 @@
       <ul id="import-list"></ul>
       <p id="import-error" role="status"></p>
       <footer><button id="cancel-import" type="submit" autofocus>取消</button><button id="confirm-import" type="button" class="primary">确认导入</button></footer>
+    </form>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <form method="dialog">
+      <h2 id="reset-title">确认初始化工程？</h2>
+      <p id="reset-description">当前 HTML 自带的图纸、初始组件和比例将恢复。全部 AP、布线、照片、实测点、手工新增障碍，以及打开本文件后导入的图纸和编辑记录将被清除。</p>
+      <p>此操作无法撤销。</p>
+      <p id="reset-error" role="status"></p>
+      <footer><button id="cancel-reset" type="submit" autofocus>取消</button><button id="confirm-reset" type="button" class="danger">确认清空</button></footer>
     </form>
   </dialog>
   <script type="application/json" id="ap-designer-data">%%PROJECT%%</script>
