@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "componentVersion": 1,
+  "title": "CAD 符号全集样张",
+  "floors": [
+    {
+      "id": "symbol-gallery",
+      "name": "全套 CAD 符号样张",
+      "source": {"file": "demo-4.png"},
+      "crop": [0, 0, 970, 660],
+      "coverage": [25, 45, 945, 645],
+      "scale": {"a": [40, 60], "b": [920, 60], "metres": 28},
+      "redraw": true,
+      "showRoomLabels": true,
+      "rooms": [
+        {"id": "z-walls", "name": "墙体与门窗区", "kind": "示例区", "outline": [[30,45],[935,45],[935,215],[30,215]], "label": [485, 130]},
+        {"id": "z-fac", "name": "结构柱与固定设施区", "kind": "示例区", "outline": [[30,225],[935,225],[935,405],[30,405]], "label": [140, 248]},
+        {"id": "z-furn", "name": "工位与家具区", "kind": "示例区", "outline": [[30,415],[935,415],[935,645],[30,645]], "label": [820, 585]}
+      ],
+      "aps": [
+        {"id": "ap-1", "name": "AP-01", "point": [160, 125]},
+        {"id": "ap-2", "name": "AP-02", "point": [740, 580]}
+      ],
+      "components": [
+        {"id":"w-concrete","type":"wall.concrete","name":"混凝土墙","a":[40,75],"b":[250,75],"thickness":7,"status":"confirmed"},
+        {"id":"w-concrete-v","type":"wall.concrete","name":"混凝土纵墙","a":[40,75],"b":[40,175],"thickness":7,"status":"confirmed"},
+        {"id":"w-brick","type":"wall.brick","name":"砖墙","a":[250,75],"b":[470,75],"thickness":7,"status":"confirmed"},
+        {"id":"w-brick-v","type":"wall.brick","name":"砖纵墙","a":[250,75],"b":[250,175],"thickness":7,"status":"confirmed"},
+        {"id":"w-block","type":"wall.block","name":"砌块墙","a":[470,75],"b":[690,75],"thickness":7,"status":"confirmed"},
+        {"id":"w-drywall","type":"wall.drywall","name":"石膏板隔墙","a":[690,75],"b":[920,75],"thickness":5,"status":"confirmed"},
+        {"id":"w-glass","type":"wall.glass","name":"玻璃隔断","a":[40,175],"b":[260,175],"thickness":5,"status":"confirmed"},
+        {"id":"w-curtain","type":"wall.curtain","name":"玻璃幕墙","a":[260,175],"b":[500,175],"thickness":6,"status":"confirmed"},
+        {"id":"w-metal","type":"wall.metal","name":"金属板隔墙","a":[500,175],"b":[720,175],"thickness":6,"status":"confirmed"},
+        {"id":"w-unknown","type":"wall.unknown","name":"待确认墙","a":[720,175],"b":[920,175],"thickness":6,"status":"assumed"},
+
+        {"id":"d-single","type":"door.single","name":"单开门","wallId":"w-concrete","offset":72,"width":46,"hinge":"a","swing":"right","state":"closed","material":"woodDoor","status":"confirmed"},
+        {"id":"win-ext","type":"window.glazing","name":"外窗","wallId":"w-concrete","offset":160,"width":52,"material":"glass","status":"confirmed"},
+        {"id":"d-double","type":"door.double","name":"双开门","wallId":"w-brick","offset":110,"width":62,"swing":"right","state":"closed","material":"woodDoor","status":"confirmed"},
+        {"id":"d-sliding","type":"door.sliding","name":"推拉门","wallId":"w-block","offset":70,"width":54,"state":"closed","material":"door","status":"confirmed"},
+        {"id":"win-int","type":"window.internal","name":"观察窗","wallId":"w-block","offset":160,"width":50,"material":"glass","status":"confirmed"},
+        {"id":"d-opening","type":"door.opening","name":"门洞","wallId":"w-drywall","offset":75,"width":46,"state":"open","status":"confirmed"},
+        {"id":"d-unknown","type":"door.unknown","name":"待确认开口","wallId":"w-drywall","offset":165,"width":46,"status":"assumed"},
+        {"id":"d-revolving","type":"door.revolving","name":"旋转门","wallId":"w-glass","offset":110,"width":54,"state":"closed","material":"door","status":"confirmed"},
+        {"id":"d-roller","type":"door.roller","name":"卷帘门","wallId":"w-metal","offset":110,"width":58,"state":"closed","material":"steelDoor","status":"confirmed"},
+
+        {"id":"col-rect","type":"column.rect","name":"矩形柱","center":[75,305],"width":30,"depth":30,"material":"concrete","status":"confirmed"},
+        {"id":"col-round","type":"column.round","name":"圆柱","center":[145,305],"width":32,"depth":32,"material":"concrete","status":"confirmed"},
+        {"id":"col-steel","type":"column.steel","name":"钢柱","center":[215,305],"width":32,"depth":32,"status":"confirmed"},
+
+        {"id":"fac-stair","type":"facility.stair","name":"楼梯","center":[315,315],"width":72,"depth":112,"status":"confirmed"},
+        {"id":"fac-lift","type":"facility.lift","name":"电梯井","center":[425,315],"width":80,"depth":86,"status":"confirmed"},
+        {"id":"fac-shaft","type":"facility.shaft","name":"管道井","center":[530,315],"width":68,"depth":74,"status":"confirmed"},
+        {"id":"fac-ramp","type":"facility.ramp","name":"坡道","center":[635,315],"width":72,"depth":100,"status":"confirmed"},
+        {"id":"fac-esc","type":"facility.escalator","name":"自动扶梯","center":[745,315],"width":66,"depth":112,"status":"confirmed"},
+        {"id":"fac-void","type":"facility.void","name":"中庭挑空","center":[860,315],"width":96,"depth":96,"status":"confirmed"},
+
+        {"id":"furn-desk","type":"desk.single","name":"单人工位","center":[80,468],"width":60,"depth":32,"status":"confirmed"},
+        {"id":"furn-cluster","type":"desk.cluster","name":"四人工位组","center":[218,482],"width":124,"depth":74,"seats":4,"status":"confirmed"},
+        {"id":"furn-meeting","type":"furniture.meeting","name":"会议桌","center":[404,482],"width":150,"depth":78,"seats":8,"status":"confirmed"},
+        {"id":"furn-table","type":"furniture.table","name":"圆桌","center":[558,485],"width":88,"depth":88,"seats":6,"status":"confirmed"},
+        {"id":"furn-booth","type":"furniture.booth","name":"卡座","center":[690,485],"width":92,"depth":64,"status":"confirmed"},
+        {"id":"furn-sofa","type":"furniture.sofa","name":"沙发","center":[840,485],"width":112,"depth":52,"status":"confirmed"},
+        {"id":"furn-counter","type":"furniture.counter","name":"台柜","center":[100,585],"width":110,"depth":34,"status":"confirmed"},
+        {"id":"furn-storage","type":"furniture.storage","name":"储物柜","center":[248,585],"width":90,"depth":38,"status":"confirmed"},
+        {"id":"furn-rack","type":"furniture.rack","name":"弱电机柜","center":[380,585],"width":64,"depth":64,"status":"confirmed"},
+        {"id":"furn-chair","type":"furniture.chair","name":"座椅","center":[472,585],"width":32,"depth":32,"status":"confirmed"},
+        {"id":"furn-bed","type":"furniture.bed","name":"双人床","center":[590,582],"width":84,"depth":96,"status":"confirmed"}
+      ]
+    },
+    {
+      "id": "heatmap-check",
+      "name": "热力图叠加验证",
+      "source": {"file": "demo-4.png"},
+      "crop": [40, 45, 930, 630],
+      "coverage": [61, 68, 909, 610],
+      "scale": {"a": [55, 60], "b": [915, 60], "metres": 28},
+      "redraw": true,
+      "showHeat": true,
+      "rooms": [
+        {"name": "开放办公区", "outline": [[55,60],[490,60],[490,320],[55,320]], "label": [265,245]},
+        {"name": "大会议室", "outline": [[490,60],[915,60],[915,320],[490,320]], "label": [705,255]},
+        {"name": "主走道", "outline": [[55,320],[915,320],[915,405],[55,405]]}
+      ],
+      "aps": [
+        {"id": "hm-ap-1", "name": "AP-办公1", "point": [240, 185]},
+        {"id": "hm-ap-2", "name": "AP-会议1", "point": [700, 185]},
+        {"id": "hm-ap-3", "name": "AP-南区1", "point": [460, 505]}
+      ],
+      "components": [
+        {"id":"hn","type":"wall.concrete","a":[55,60],"b":[915,60],"status":"confirmed"},
+        {"id":"hs","type":"wall.curtain","a":[55,615],"b":[915,615],"status":"confirmed"},
+        {"id":"hw","type":"wall.concrete","a":[55,60],"b":[55,615],"status":"confirmed"},
+        {"id":"he","type":"wall.brick","a":[915,60],"b":[915,615],"status":"confirmed"},
+        {"id":"hsplit","type":"wall.glass","a":[490,60],"b":[490,320],"status":"confirmed"},
+        {"id":"hcn","type":"wall.block","a":[55,320],"b":[915,320],"status":"confirmed"},
+        {"id":"hcs","type":"wall.drywall","a":[55,405],"b":[915,405],"status":"confirmed"},
+        {"id":"hd1","type":"door.single","wallId":"hcn","offset":200,"width":65,"hinge":"a","swing":"left","state":"closed","material":"woodDoor","status":"confirmed"},
+        {"id":"hd2","type":"door.double","wallId":"hcn","offset":635,"width":72,"swing":"left","state":"open","status":"confirmed"},
+        {"id":"hd3","type":"door.revolving","wallId":"hs","offset":430,"width":64,"state":"closed","material":"door","status":"confirmed"},
+        {"id":"hc1","type":"column.steel","center":[380,170],"width":26,"depth":26,"status":"confirmed"},
+        {"id":"hclust","type":"desk.cluster","center":[220,145],"width":130,"depth":72,"seats":6,"status":"confirmed"},
+        {"id":"hmeet","type":"furniture.meeting","center":[700,155],"width":150,"depth":76,"seats":8,"status":"confirmed"},
+        {"id":"hrack","type":"furniture.rack","center":[130,510],"width":56,"depth":56,"status":"confirmed"}
+      ]
+    }
+  ]
+}

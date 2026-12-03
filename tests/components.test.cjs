@@ -69,3 +69,38 @@ test("invalid opening transactions and unknown types are rejected",()=>{
   assert.throws(()=>model.normalize([wall,{...window,id:wall.id}],bounds),/重复/);
   assert.throws(()=>model.normalize([{...wall,type:"constructor"}],bounds),/无法识别/);
 });
+
+test("extended CAD component types normalize with defaultMaterial, seats, and RF rules",()=>{
+  const curtain={id:"cw",type:"wall.curtain",a:{x:10,y:100},b:{x:290,y:100}};
+  const rev={id:"rev",type:"door.revolving",wallId:"cw",offset:140,width:40,state:"closed",material:"woodDoor"};
+  const steel={id:"st",type:"column.steel",x:150,y:50,width:24,depth:24};
+  const esc={id:"esc",type:"facility.escalator",x:50,y:50,width:30,depth:50};
+  const atrium={id:"void",type:"facility.void",x:250,y:50,width:40,depth:40};
+  const cluster={id:"cl",type:"desk.cluster",x:80,y:150,width:80,depth:40};
+  const table={id:"tb",type:"furniture.table",x:180,y:150,width:50,depth:50,seats:6};
+  const bed={id:"bd",type:"furniture.bed",x:250,y:150,width:40,depth:50};
+
+  const items=model.normalize([curtain,rev,steel,esc,atrium,cluster,table,bed],bounds);
+  const byId=Object.fromEntries(items.map(x=>[x.id,x]));
+  assert.equal(byId.cw.material,"glass");
+  assert.equal(byId.st.material,"metal");
+  assert.equal(byId.cl.seats,4);
+  assert.equal(byId.tb.seats,6);
+  assert.equal("material" in byId.esc,false);
+  assert.equal("material" in byId.void,false);
+  assert.equal("material" in byId.bd,false);
+
+  // Curtain wall attenuates as glass (7 dB at 5 GHz); revolving door replaces host interval
+  assert.deepEqual(through([curtain,rev],{x:40,y:90},{x:40,y:112}),[7,"cw:1"]);
+  assert.deepEqual(through([curtain,rev],{x:150,y:90},{x:150,y:112}),[6,"rev"]);
+  assert.deepEqual(through([curtain,{...rev,state:"open"}],{x:150,y:90},{x:150,y:112}),[0]);
+  // Steel column uses metal (falls back to 8 dB unknown unless overridden) and counts once
+  assert.deepEqual(through([steel,esc,atrium,bed],{x:100,y:50},{x:200,y:50}),[8,"st"]);
+  assert.deepEqual(through([{...steel,lossDb:{"5":14}}],{x:100,y:50},{x:200,y:50}),[14,"st"]);
+
+  // Generic seat bounds enforcement
+  assert.throws(()=>model.normalize([{...cluster,seats:1}],bounds),/2 至 12/);
+  assert.throws(()=>model.normalize([{...cluster,seats:13}],bounds),/2 至 12/);
+  assert.throws(()=>model.normalize([{...table,seats:13}],bounds),/2 至 12/);
+  assert.throws(()=>model.normalize([{id:"m",type:"furniture.meeting",x:150,y:150,width:60,depth:40,seats:31}],bounds),/2 至 30/);
+});

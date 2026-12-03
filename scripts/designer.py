@@ -19,6 +19,8 @@ import component_model
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
+VERSION_FILE = ROOT / "VERSION"
+APP_VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "2.0.0"
 FORMAT = "ap-designer-project"
 COORDS = "source-image-pixels"
 ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,80}")
@@ -224,7 +226,7 @@ def image_floor(data, root):
         bounds=bounds, footprint=sheet.rect(data.get("coverage",sheet.crop)),
         excluded=[list(sheet.rect(box).values()) for box in data.get("exclude",[])],
         source=dict(x=sheet.x,y=sheet.y,width=sheet.width,height=sheet.height,href=image_payload(sheet.image)),
-        rooms=rooms,walls=walls,annotations=annotations,metresPerPixel=ratio,
+        rooms=rooms,walls=walls,baseComponents=deepcopy(components),annotations=annotations,metresPerPixel=ratio,
         redraw=data.get("redraw") is True and bool(has_structure),
         project=project,
     )
@@ -297,8 +299,8 @@ def write_project(state, output):
     editor=base64.b64encode(editor_source.encode("utf-8")).decode("ascii")
     runtime=(ASSETS/"planner.js").read_text(encoding="utf-8")
     payload=dumps(state,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
-    values={"%%PROJECT%%":payload,"%%EDITOR%%":editor,"%%APP%%":runtime}
-    html=re.sub(r"%%(?:PROJECT|EDITOR|APP)%%",lambda m:values[m[0]],layout)
+    values={"%%PROJECT%%":payload,"%%EDITOR%%":editor,"%%APP%%":runtime,"%%APP_VERSION%%":APP_VERSION}
+    html=re.sub(r"%%(?:PROJECT|EDITOR|APP|APP_VERSION)%%",lambda m:values[m[0]],layout)
     with output.open("x",encoding="utf-8") as stream:
         stream.write(html)
     print(output.resolve())
@@ -403,6 +405,7 @@ def validate_objects(floor):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("-V","--version",action="version",version=f"AP Designer {APP_VERSION}")
     commands=parser.add_subparsers(dest="mode",required=True)
     build=commands.add_parser("build",help="Build from one or more images, PDFs or a floor manifest.")
     build.add_argument("inputs",nargs="*")

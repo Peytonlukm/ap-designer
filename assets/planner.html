@@ -3,93 +3,399 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AP Designer %%APP_VERSION%%">
   <title>AP Designer</title>
   <style>
-    * { box-sizing:border-box; }
-    [hidden] { display:none !important; }
-    :root { color-scheme:light; font:14px/1.4 system-ui,"Microsoft YaHei",sans-serif; color:#172d31; background:#eaf0f0; }
-    body { margin:0; height:100dvh; display:grid; grid-template-rows:auto auto minmax(0,1fr); }
-    header { display:flex; flex-wrap:wrap; min-width:0; align-items:center; justify-content:space-between; gap:5px 12px; padding:6px 16px; background:#fff; border-bottom:1px solid #d5e1e2; }
-    .identity { display:flex; min-width:0; align-items:center; gap:8px; }
-    .mark { display:grid; flex:none; place-items:center; width:29px; height:29px; border-radius:5px; background:#0c6157; color:white; font:700 12px monospace; }
-    h1,h2,p { margin:0; }
-    h1 { font-size:18px; white-space:nowrap; }
-    #project-title { color:#51666a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    button,summary { font:inherit; color:inherit; cursor:pointer; }
-    button,.menu > summary { border:1px solid transparent; background:transparent; border-radius:6px; padding:5px 9px; min-height:31px; white-space:nowrap; }
-    button:hover:not(:disabled),.menu > summary:hover { background:#e9f4f0; }
-    button:disabled { opacity:.48; cursor:default; }
-    button:focus-visible,summary:focus-visible { outline:2px solid #087466; outline-offset:2px; }
-    .tools { display:flex; flex-wrap:wrap; gap:3px; }
-    .menu { position:relative; }
-    .menu > summary { list-style:none; border-color:#0c6157; color:#0c6157; }
-    .menu > summary::-webkit-details-marker { display:none; }
-    .menu-content { position:absolute; z-index:3; right:0; top:calc(100% + 4px); padding:5px; background:#fff; min-width:206px; border:1px solid #d5e1e2; border-radius:7px; box-shadow:0 6px 22px #0002; }
-    .menu-content button { display:block; width:100%; text-align:left; }
-    .tabs { display:flex; align-items:center; gap:3px; padding:3px 14px; min-height:39px; overflow-x:auto; border-bottom:1px solid #d5e1e2; background:#f5f9f8; }
-    .tabs [role=tab] { display:flex; align-items:center; gap:5px; border-color:#dde7e7; background:#fff; }
-    .tabs [aria-selected=true] { background:#dcefe9; border-color:#a4cfc2; color:#105f54; font-weight:650; }
-    .pending { color:#815a21; font-size:11px; }
-    .pending::before { content:"·　"; }
-    main { position:relative; min-height:0; }
-    iframe { display:block; width:100%; height:100%; border:0; }
-    #empty { margin:16px; padding:15px; background:white; border:1px solid #d5e1e2; border-radius:7px; color:#51666a; }
-    #status { position:fixed; z-index:4; bottom:13px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 20px); padding:8px 12px; color:white; background:#173e3c; border-radius:6px; }
-    dialog { border:1px solid #cadcdd; border-radius:8px; padding:17px; color:inherit; width:min(460px,calc(100% - 22px)); }
-    dialog::backdrop { background:#193a426e; }
-    dialog h2 { font-size:18px; margin-bottom:8px; }
-    dialog ul { padding-left:19px; max-height:45vh; overflow:auto; }
-    dialog footer { display:flex; gap:5px; justify-content:flex-end; margin-top:10px; }
-    .primary { background:#0c6157; color:white; }
-    .primary:hover:not(:disabled) { background:#094a42; }
-    .danger { background:#a3322c; color:white; }
-    .danger:hover:not(:disabled) { background:#852922; }
-    #reset-error { color:#a3322c; }
-    @media(max-width:530px) { header { padding:5px 9px; column-gap:8px; } #project-title { display:none; } .tabs { padding-inline:7px; } .tools button,.menu > summary { font-size:12px; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    :root {
+      color-scheme: light;
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-2: #f7f8fa;
+      --border: #e5e7eb;
+      --border-strong: #d0d5dd;
+      --text: #1d2129;
+      --text-2: #4e5969;
+      --text-3: #667085;
+      --brand: #2463eb;
+      --brand-hover: #1d4fd8;
+      --brand-text: #1d4ed8;
+      --brand-soft: #eaf1ff;
+      --warning: #d97706;
+      --warning-text: #9a4d06;
+      --warning-soft: #fff5e6;
+      --warning-border: #fde2b8;
+      --danger: #c53030;
+      --danger-hover: #a52424;
+      --danger-soft: #fff0ee;
+      --radius: 6px;
+      --radius-lg: 8px;
+      --shadow-pop: 0 6px 24px rgba(16, 24, 40, .12), 0 0 0 1px rgba(16, 24, 40, .06);
+      --sans: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "Cascadia Mono", ui-monospace, Consolas, monospace;
+      font: 13px/1.45 var(--sans);
+      color: var(--text);
+      background: var(--bg);
+    }
+    ::selection { background: var(--brand-soft); color: var(--brand-text); }
+    * { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    *::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    body {
+      margin: 0;
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 48px 36px minmax(0, 1fr);
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    .icon {
+      width: 16px; height: 16px; flex: none;
+      fill: none; stroke: currentColor; stroke-width: 1.6;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .icon.sm { width: 14px; height: 14px; }
+    h1, h2, p { margin: 0; }
+    button, summary {
+      font: inherit; color: inherit; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color .1s ease, border-color .1s ease, color .1s ease;
+    }
+    button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    button:disabled { opacity: .45; cursor: default; pointer-events: none; }
+
+    /* App Bar (48px) */
+    .appbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; height: 48px; padding: 0 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      min-width: 0;
+    }
+    .identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mark {
+      display: grid; place-items: center; flex: none;
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--brand); color: #fff;
+    }
+    .mark svg { width: 15px; height: 15px; display: block; }
+    .appbar h1 {
+      font-size: 17px; font-weight: 600; letter-spacing: -.015em;
+      line-height: 1.2; white-space: nowrap; color: var(--text);
+    }
+    .brand-sep { width: 1px; height: 14px; background: var(--border-strong); flex: none; }
+    #project-title {
+      font-size: 13px; color: var(--text-2);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      min-width: 0;
+    }
+    .tools { display: flex; align-items: center; gap: 6px; flex: none; }
+
+    .btn, .menu > summary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 32px; padding: 0 12px; border-radius: var(--radius);
+      border: 1px solid transparent; background: transparent;
+      font-size: 13px; font-weight: 500; white-space: nowrap;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled), .menu > summary:hover { background: var(--surface-2); }
+    .btn-secondary { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-2); border-color: #b8c0cc; }
+    .btn-primary, .menu > summary.btn-primary {
+      background: var(--brand); border-color: var(--brand); color: #fff;
+    }
+    .btn-primary:hover:not(:disabled), .menu > summary.btn-primary:hover {
+      background: var(--brand-hover); border-color: var(--brand-hover);
+    }
+    .btn-danger {
+      background: var(--danger); border-color: var(--danger); color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover); border-color: var(--danger-hover);
+    }
+    .icon-btn, .menu > summary.icon-btn {
+      width: 32px; height: 32px; padding: 0;
+      border: 1px solid transparent; border-radius: var(--radius);
+      color: var(--text-2);
+    }
+    .icon-btn:hover:not(:disabled), .menu > summary.icon-btn:hover {
+      background: var(--surface-2); color: var(--text);
+    }
+
+    /* Dropdown menus */
+    .menu { position: relative; }
+    .menu > summary { list-style: none; }
+    .menu > summary::-webkit-details-marker { display: none; }
+    .menu[open] > summary.icon-btn { background: var(--surface-2); color: var(--text); }
+    .menu-content {
+      position: absolute; z-index: 20; right: 0; top: calc(100% + 6px);
+      min-width: 224px; padding: 6px;
+      background: var(--surface); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-pop);
+    }
+    .menu-compact { min-width: 212px; }
+    .menu-group-label {
+      padding: 4px 10px 3px; font-size: 11px; font-weight: 600;
+      color: var(--text-3); letter-spacing: .02em;
+    }
+    .menu-divider { height: 1px; background: var(--border); margin: 5px 4px; }
+    .menu-content button {
+      display: flex; align-items: center; gap: 8px;
+      width: 100%; height: 32px; padding: 0 10px;
+      border: 0; border-radius: var(--radius); background: transparent;
+      color: var(--text); text-align: left; font-size: 13px; white-space: nowrap;
+    }
+    .menu-content button:hover:not(:disabled) { background: var(--surface-2); }
+    .menu-content button.menu-danger { color: var(--danger); }
+    .menu-content button.menu-danger:hover:not(:disabled) { background: var(--danger-soft); }
+    .menu-meta {
+      padding: 4px 10px 3px; font-size: 11px; color: var(--text-3);
+      font-variant-numeric: tabular-nums; user-select: text;
+    }
+
+    /* Floor Tab Bar (36px) */
+    .tabbar {
+      display: flex; align-items: stretch; height: 36px; padding: 0 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      min-width: 0;
+    }
+    .tabs {
+      display: flex; align-items: stretch; gap: 2px;
+      overflow-x: auto; overflow-y: hidden; min-width: 0;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs [role="tab"] {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 12px;
+      border: 0; border-radius: 0; background: transparent;
+      color: var(--text-2); font-size: 13px; font-weight: 500;
+      white-space: nowrap; flex: none;
+    }
+    .tabs [role="tab"]:hover { color: var(--text); background: var(--surface-2); }
+    .tabs [role="tab"][aria-selected="true"] {
+      color: var(--brand-text); font-weight: 600; background: transparent;
+    }
+    .tabs [role="tab"][aria-selected="true"]::after {
+      content: ""; position: absolute; left: 8px; right: 8px; bottom: 0;
+      height: 2px; border-radius: 2px 2px 0 0; background: var(--brand);
+    }
+    .tabs [role="tab"]:focus-visible { outline-offset: -2px; }
+    .pending {
+      display: inline-flex; align-items: center;
+      padding: 1px 6px; border-radius: 4px;
+      background: var(--warning-soft); border: 1px solid var(--warning-border);
+      color: var(--warning-text); font-size: 11px; font-weight: 500; line-height: 1.35;
+    }
+    .tab-add {
+      display: inline-flex; align-items: center; justify-content: center;
+      flex: none; width: 28px; height: 28px; margin: auto 0 auto 6px;
+      border: 1px solid transparent; border-radius: var(--radius);
+      background: transparent; color: var(--text-3);
+    }
+    .tab-add:hover { background: var(--surface-2); color: var(--text); }
+
+    /* Workspace & Empty State */
+    main { position: relative; min-height: 0; background: var(--bg); }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .empty-state {
+      height: 100%; display: grid; place-items: center; padding: 24px;
+    }
+    .empty-card {
+      display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+      gap: 12px; max-width: 400px; padding: 24px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .empty-title { display: flex; align-items: center; gap: 8px; color: var(--text); }
+    .empty-title .icon { width: 18px; height: 18px; color: var(--brand); }
+    .empty-card h2 { font-size: 17px; font-weight: 600; color: var(--text); }
+    .empty-card p { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+
+    /* Toast */
+    #status {
+      position: fixed; z-index: 30; bottom: 16px; left: 50%; transform: translateX(-50%);
+      width: max-content; max-width: min(480px, calc(100% - 24px));
+      padding: 8px 16px; border-radius: 999px;
+      background: #1d2129; color: #fff; font-size: 13px;
+      box-shadow: 0 6px 20px rgba(16, 24, 40, .2);
+      text-align: center;
+    }
+
+    /* Dialogs */
+    dialog {
+      border: 0; border-radius: var(--radius-lg); padding: 0;
+      color: var(--text); background: var(--surface);
+      box-shadow: var(--shadow-pop);
+      width: min(460px, calc(100% - 24px));
+      max-height: calc(100dvh - 32px);
+      overflow: hidden;
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, .42); }
+    dialog form { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); }
+    .dialog-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+    }
+    .dialog-head h2 { font-size: 17px; font-weight: 600; color: var(--text); }
+    .dialog-body {
+      padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 10px;
+      font-size: 13px; color: var(--text-2); line-height: 1.55;
+    }
+    .dialog-body ul {
+      margin: 0; padding: 8px 12px 8px 26px; max-height: 40vh; overflow: auto;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text);
+    }
+    .dialog-body li + li { margin-top: 4px; }
+    .dialog-foot {
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+      padding: 12px 16px; border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .form-error { color: var(--danger); font-size: 12px; min-height: 0; }
+    .form-error:empty { display: none; }
+
+    @media (max-width: 640px) {
+      .appbar { padding: 0 10px; gap: 6px; }
+      .brand-sep, #project-title { display: none; }
+      .tabbar { padding: 0 8px; }
+      .btn, .menu > summary { padding: 0 8px; font-size: 12px; gap: 4px; }
+    }
+    @media (max-width: 480px) {
+      .appbar { padding: 0 8px; gap: 6px; }
+      .identity { gap: 6px; }
+      .tools { gap: 4px; }
+      #add-project { width: 30px; padding: 0; }
+      #add-project .btn-label { display: none; }
+      .btn, .menu > summary { padding: 0 8px; height: 30px; font-size: 12px; gap: 4px; }
+      .btn .icon.sm, .menu > summary .icon.sm { width: 13px; height: 13px; }
+      .icon-btn, .menu > summary.icon-btn { width: 30px; height: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="identity"><span class="mark" aria-hidden="true">AP</span><h1>AP Designer</h1><p id="project-title"></p></div>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="ic-mark" viewBox="0 0 24 24"><path d="M5 10a10 10 0 0 1 14 0M8.2 13.4a5.5 5.5 0 0 1 7.6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="ic-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="ic-plan" viewBox="0 0 24 24"><path d="M3 4h18v16H3ZM3 12h7m4 0h7M10 4v11m0 3v2m4-4h7"/></symbol>
+  </svg>
+
+  <header class="appbar">
+    <div class="identity">
+      <span class="mark" aria-hidden="true"><svg><use href="#ic-mark"/></svg></span>
+      <h1>AP Designer</h1>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <p id="project-title"></p>
+    </div>
     <div class="tools">
-      <button id="add-project" type="button">导入工程</button>
-      <button id="reset-project" type="button" disabled>初始化工程</button>
+      <button id="add-project" type="button" class="btn btn-secondary" title="导入工程" aria-label="导入工程"><svg class="icon sm"><use href="#ic-upload"/></svg><span class="btn-label">导入工程</span></button>
       <input id="project-file" type="file" accept=".html,.htm,.json,application/json,text/html" hidden>
       <input id="profile-file" type="file" accept=".json,application/json" hidden>
       <details class="menu" id="menu">
-        <summary>保存与导出</summary>
+        <summary class="btn btn-primary"><svg class="icon sm"><use href="#ic-download"/></svg>保存与导出<svg class="icon sm"><use href="#ic-chevron"/></svg></summary>
         <div class="menu-content">
+          <div class="menu-group-label">保存</div>
           <button id="save-html" type="button">保存全部图纸为 HTML</button>
+          <div class="menu-divider"></div>
+          <div class="menu-group-label">导出</div>
           <button id="save-json" type="button">导出完整工程 JSON</button>
           <button id="save-svg" type="button" data-floor-action="export-svg">导出本图 SVG</button>
           <button id="save-png" type="button" data-floor-action="export-png">导出本图 PNG</button>
-          <button type="button" id="import-profile">导入本图对象 / AP 参数</button>
-          <button type="button" data-floor-action="open-help">使用说明</button>
+          <div class="menu-divider"></div>
+          <div class="menu-group-label">数据</div>
+          <button id="import-profile" type="button">导入本图对象 / AP 参数</button>
+        </div>
+      </details>
+      <button id="help-btn" type="button" class="icon-btn" data-floor-action="open-help" title="使用说明" aria-label="使用说明"><svg class="icon"><use href="#ic-help"/></svg></button>
+      <details class="menu" id="more-menu">
+        <summary class="icon-btn" title="更多操作" aria-label="更多操作"><svg class="icon"><use href="#ic-more"/></svg></summary>
+        <div class="menu-content menu-compact">
+          <div class="menu-group-label">清理与重置</div>
+          <button id="clear-ap-wires" type="button" class="menu-danger" disabled>清除所有 AP 与布线…</button>
+          <button id="reset-layout" type="button" class="menu-danger" disabled>清除添加的墙体布局…</button>
+          <div class="menu-divider"></div>
+          <div class="menu-meta">AP Designer v%%APP_VERSION%%</div>
         </div>
       </details>
     </div>
   </header>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="平面图"></nav>
-  <main id="workspace"><p id="empty">请选择要规划的平面图，或导入已保存的工程。</p></main>
+
+  <div class="tabbar">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="平面图"></nav>
+    <button id="tab-add-project" type="button" class="tab-add" title="导入图纸或工程" aria-label="导入图纸或工程"><svg class="icon sm"><use href="#ic-plus"/></svg></button>
+  </div>
+
+  <main id="workspace">
+    <div id="empty" class="empty-state">
+      <div class="empty-card">
+        <div class="empty-title"><svg class="icon" aria-hidden="true"><use href="#ic-plan"/></svg><h2>暂无已打开的平面图</h2></div>
+        <p>导入已保存的 AP Designer 工程 HTML / JSON，或旧版 v12 规划文件以开始编辑。</p>
+        <button id="empty-import" type="button" class="btn btn-primary"><svg class="icon sm"><use href="#ic-upload"/></svg>导入工程</button>
+      </div>
+    </div>
+  </main>
+
   <p role="status" id="status" hidden></p>
+
   <dialog id="import-dialog" aria-labelledby="import-title">
     <form method="dialog">
-      <h2 id="import-title">导入图纸工程</h2>
-      <p>下列图纸将加入为新标签页。</p>
-      <ul id="import-list"></ul>
-      <p id="import-error" role="status"></p>
-      <footer><button id="cancel-import" type="submit" autofocus>取消</button><button id="confirm-import" type="button" class="primary">确认导入</button></footer>
+      <div class="dialog-head">
+        <h2 id="import-title">导入图纸工程</h2>
+        <button type="submit" class="icon-btn" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <p>下列图纸将加入为新标签页：</p>
+        <ul id="import-list"></ul>
+        <p id="import-error" class="form-error" role="status"></p>
+      </div>
+      <footer class="dialog-foot">
+        <button id="cancel-import" type="submit" class="btn btn-secondary" autofocus>取消</button>
+        <button id="confirm-import" type="button" class="btn btn-primary">确认导入</button>
+      </footer>
     </form>
   </dialog>
+
   <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
     <form method="dialog">
-      <h2 id="reset-title">确认初始化工程？</h2>
-      <p id="reset-description">当前 HTML 自带的图纸、初始组件和比例将恢复。全部 AP、布线、照片、实测点、手工新增障碍，以及打开本文件后导入的图纸和编辑记录将被清除。</p>
-      <p>此操作无法撤销。</p>
-      <p id="reset-error" role="status"></p>
-      <footer><button id="cancel-reset" type="submit" autofocus>取消</button><button id="confirm-reset" type="button" class="danger">确认清空</button></footer>
+      <div class="dialog-head">
+        <h2 id="reset-title">确认清理操作？</h2>
+        <button type="submit" class="icon-btn" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <p id="reset-description"></p>
+        <p>此操作无法撤销。</p>
+        <p id="reset-error" class="form-error" role="status"></p>
+      </div>
+      <footer class="dialog-foot">
+        <button id="cancel-reset" type="submit" class="btn btn-secondary" autofocus>取消</button>
+        <button id="confirm-reset" type="button" class="btn btn-danger">确认清除</button>
+      </footer>
     </form>
   </dialog>
+
   <script type="application/json" id="ap-designer-data">%%PROJECT%%</script>
   <script type="text/plain" id="editor-template">%%EDITOR%%</script>
   <script>%%APP%%</script>

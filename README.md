@@ -1,6 +1,6 @@
-# AP Designer
+# AP Designer `v2.0.0`
 
-[中文](#中文) | [English](#english)
+[中文](#中文) | [English](#english) | [变更日志 / Changelog](CHANGELOG.md)
 
 ## 中文
 
@@ -9,8 +9,9 @@ AP Designer 是一个面向 Codex 的技能，可将楼层平面图转成离线�
 ### 功能
 
 - 基于 PNG、JPEG 或 PDF 平面图创建项目，也可通过清单标注房间、墙体和规划区域。
-- 用统一清单生成并编辑墙、门窗、结构柱、楼梯、电梯井、管道井、坡道、工位和家具。热力图面板可检查参与计算的墙、门窗、柱和手工障碍。
-- 放置 AP、绘制线缆、附加现场照片，并管理每张图的对象。
+- 内置 37 种扁平化 CAD 风格组件库（双线材质填充墙体、玻璃幕墙、门窗、旋转门、钢柱/混凝土柱、楼梯/扶梯/电梯/管道井/挑空、工位组与家具等），支持可视化非模态组件库面板与 >1500 组件轻量渲染模式；射频面板可检查参与计算的障碍衰减。
+- 左侧 56px 精简工具栏配合无边框画布与右侧 4 标签栏（区域 · 对象 · 照片 · 射频），支持放置 AP、绘制线缆、附加现场照片与折叠式射频参数管理。
+- 顶部更多菜单提供独立的「清除所有 AP 与布线」与「清除添加的墙体布局」（基于不可变 `baseComponents` 基准，回退至技能输出时的初始墙体）。
 - 在完成比例校准后，查看线缆长度估算、覆盖预测、自动信道规划和距离提示。
 - 调整墙体衰减、AP 射频参数和模型假设；导入相邻 AP、楼层偏移和测量点。
 - 保存可继续编辑的 HTML，导出项目 JSON，以及单图 SVG 或 PNG；支持导入既有 v12 单图工程。
@@ -48,8 +49,9 @@ AP Designer is a Codex skill for turning floor plans into offline, editable HTML
 ### Features
 
 - Create projects from PNG, JPEG, or PDF floor plans, with optional manifest-based room, wall, and planning-area annotations.
-- Generate and edit standard walls, doors, windows, columns, fixed facilities and furniture from a shared manifest. The heat map panel can show which objects attenuate the active band.
-- Place access points, draw cables, attach site photos, and manage objects on each drawing.
+- Generate and edit 37 CAD-style standard components (two-pass hatched walls, curtain walls, doors/revolving doors, windows, concrete/steel columns, stairs/escalators/lifts/shafts/voids, desk clusters, and furniture) via a visual non-modal component flyout, with automatic simplified rendering above 1,500 components.
+- Flat workbench UI with a 56px left tool rail, edge-to-edge canvas, and a structured 4-tab inspector (`区域 · 对象 · 照片 · 射频`) with collapsible RF sections and live summary badges.
+- Separate cleanup actions under the top `···` menu: clear all APs & cables without touching layouts, or restore user-added walls/components back to the immutable skill-generated `baseComponents` baseline while keeping APs, cables, and photos.
 - After scale calibration, view cable-length estimates, predicted coverage, automatic channel planning, and distance-based warnings.
 - Adjust wall attenuation, AP radio parameters, and modeling assumptions; add neighboring APs, floor offsets, and measured points.
 - Save editable HTML, export project JSON and individual drawings as SVG or PNG, and import an existing v12 single-floor project.

@@ -16,7 +16,7 @@
   const editor = new TextDecoder().decode(Uint8Array.from(atob($("editor-template").textContent.trim()), ch=>ch.charCodeAt(0)));
   const page = document.documentElement.cloneNode(true);
   const frames = new Map();
-  let state, queuedImport = [], importing = false, resetting = false, noticeTimer, draftTimer, draftDB, draftKey;
+  let state, queuedImport = [], importing = false, resetting = false, pendingReset = "", noticeTimer, draftTimer, draftDB, draftKey;
   let draftGeneration = null;
   let writeQueue = Promise.resolve();
 
@@ -96,11 +96,13 @@
       throw new Error("工程坐标或版本不兼容。");
     const normalizedProject = {...project,planId:floor.id,
       aps:list(project.aps,2000,"AP"),wires:list(project.wires,2000,"布线")};
+    const baseComponents = list(floor.baseComponents ?? normalizedProject.components ?? [], 2500, "初始组件");
     return {
       id:floor.id,name:floor.name.trim().slice(0,80),frame:{...origin,width,height},bounds,footprint,excluded,
       metresPerPixel:metres,source:{...source,href:floor.source.href},
       rooms:list(floor.rooms??[],500,"房间").map(normalizeRoom),
       walls:list(floor.walls??[],500,"墙体"),
+      baseComponents:structuredClone(baseComponents),
       annotations:list(floor.annotations??[],500,"底图标注").map(normalizeAnnotation),
       redraw:floor.redraw===true,
       legacyId:typeof floor.legacyId==="string"?floor.legacyId:"",
@@ -166,26 +168,26 @@
     const coordinates=points.map(p=>p.x+","+p.y).join(" ");
     const outline=type==="outline";
     const anchor=label??points[Math.floor(points.length/2)];
-    const text=name?'<text x="'+anchor.x+'" y="'+(anchor.y-4)+'" text-anchor="middle" font-size="10" fill="#35525a" stroke="#fff" stroke-width="2.5" paint-order="stroke">'+escape(name)+'</text>':"";
-    const line='<'+(outline?"polygon":"polyline")+' points="'+coordinates+'" fill="'+(outline?"#edf2f2":"none")+
-      '" stroke="#70878a" stroke-width="1"'+(type==="axis"?' stroke-dasharray="4 4"':"")+'/>';
+    const text=name?'<text x="'+anchor.x+'" y="'+(anchor.y-4)+'" text-anchor="middle" font-size="10" fill="#3e4c59" stroke="#fff" stroke-width="2.5" paint-order="stroke">'+escape(name)+'</text>':"";
+    const line='<'+(outline?"polygon":"polyline")+' points="'+coordinates+'" fill="'+(outline?"#f3f5f8":"none")+
+      '" stroke="#7b8794" stroke-width="1"'+(type==="axis"?' stroke-dasharray="4 4"':"")+'/>';
     if (type!=="entry") return {line,text};
     const tip=points.at(-1), previous=points.at(-2);
     const angle=Math.atan2(tip.y-previous.y,tip.x-previous.x)*180/Math.PI;
-    return {line:line+'<path d="M 0 0 L -7 -3 L -7 3 Z" fill="#35525a" transform="translate('+tip.x+' '+tip.y+') rotate('+angle+')"/>',text};
+    return {line:line+'<path d="M 0 0 L -7 -3 L -7 3 Z" fill="#3e4c59" transform="translate('+tip.x+' '+tip.y+') rotate('+angle+')"/>',text};
   }
 
   function floorArt(floor) {
     const paper='<rect class="paper" '+rectMarkup(floor.frame)+'/>';
     const source=imageMarkup(floor.source,"plan-source");
     if (floor.legacyArt) return paper+legacyVector(floor.legacyArt)+source;
-    const rooms=floor.rooms.map(room=>'<polygon points="'+escape(room.shape)+'" fill="#e3eeec" fill-opacity="'+
-      (floor.redraw?".75":".09")+'" stroke="'+(floor.redraw?"#a5beba":"none")+'" stroke-width=".8"/>').join("");
+    const rooms=floor.rooms.map(room=>'<polygon points="'+escape(room.shape)+'" fill="#f4f6f9" fill-opacity="'+
+      (floor.redraw?".82":".12")+'" stroke="'+(floor.redraw?"#cfd6e0":"none")+'" stroke-width=".8"/>').join("");
     const walls=floor.walls.filter(w=>w.material!=="open").map(wall=>
       '<line x1="'+number(wall.a?.x)+'" y1="'+number(wall.a?.y)+'" x2="'+number(wall.b?.x)+'" y2="'+number(wall.b?.y)+
-      '" stroke="#35525a" stroke-width="'+(floor.redraw?2:1.1)+'" stroke-linecap="round"/>').join("");
+      '" stroke="#1f2933" stroke-width="'+(floor.redraw?2:1.15)+'" stroke-linecap="round"/>').join("");
     const labels=floor.rooms.map(room=>'<text x="'+room.x+'" y="'+room.y+
-      '" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#143d40" stroke="#fff" stroke-width="2.5" paint-order="stroke">'+
+      '" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="600" fill="#1d2129" stroke="#fff" stroke-width="2.4" paint-order="stroke">'+
       escape(room.name)+"</text>").join("");
     const axes=[], fixtures=[], notes=[];
     for (const annotation of floor.annotations) {
@@ -199,7 +201,7 @@
   }
 
   function editorDocument(floor) {
-    const {source,legacyArt,project,...layout} = floor;
+    const {source,legacyArt,project,baseComponents,...layout} = floor;
     const {x,y,width,height} = floor.frame;
     const values={VIEWBOX:[x,y,width,height].join(" "),FLOOR_ART:floorArt(floor),
       FLOOR_LAYOUT:jsonForHtml(layout),FLOOR_PROJECT:jsonForHtml(project)};
@@ -268,6 +270,9 @@
     }));
     if (focus && current) $("tab-"+current)?.focus({preventScroll:true});
     $("empty").hidden=state.floors.length>0;
+    const noFloors=!state.floors.length;
+    if ($("clear-ap-wires")) $("clear-ap-wires").disabled=noFloors;
+    if ($("reset-layout")) $("reset-layout").disabled=noFloors;
   }
 
   function refreshTab(floor) {
@@ -383,31 +388,62 @@
     return normalizeState(JSON.parse($("ap-designer-data").textContent));
   }
 
-  function initializedProject() {
-    const baseline=embeddedProject();
-    for (const floor of baseline.floors) {
-      const original=floor.project;
-      floor.project={
-        schemaVersion:original.schemaVersion, coordinateSystem, planId:floor.id,
-        aps:[], wires:[], rfWalls:floor.walls,
-        scaleCalibrated:original.scaleCalibrated??(floor.metresPerPixel!==null),
-        scaleReference:original.scaleReference,
-        rfSettings:{metresPerPixel:original.rfSettings?.metresPerPixel},
-        componentVersion:original.componentVersion, components:original.components
-      };
-      if (floor.view) floor.view={...floor.view,frame:floor.frame,base:"vector",panel:"overview"};
+  const resetModes = {
+    "ap-wires": {
+      title: "确认清除所有 AP 与布线？",
+      description: "将清空当前工程全部图纸中的 AP 点位与布线，但保留平面图底图、墙体布局、现场照片及比例尺校准。",
+      confirm: "确认清除",
+      done: "已清除所有 AP 与布线。",
+      apply(current) {
+        const next = structuredClone(current);
+        for (const floor of next.floors) {
+          floor.project.aps = [];
+          floor.project.wires = [];
+          if (floor.project.rfSettings?.apId) floor.project.rfSettings.apId = "";
+        }
+        return next;
+      }
+    },
+    "layout": {
+      title: "确认清除添加的墙体布局？",
+      description: "将清除后续添加或修改的墙体、门窗、组件与手工障碍，恢复为技能输出时的初始墙体布局；已布置的 AP、布线、现场照片及比例尺校准均会保留。",
+      confirm: "确认恢复",
+      done: "已清除添加的墙体布局，恢复为初始底图组件。",
+      apply(current) {
+        const next = structuredClone(current);
+        for (const floor of next.floors) {
+          floor.project.components = structuredClone(floor.baseComponents ?? []);
+          floor.project.rfWalls = structuredClone(floor.walls ?? []);
+          if (floor.project.components.length && floor.project.componentVersion == null)
+            floor.project.componentVersion = 1;
+        }
+        return next;
+      }
     }
-    return baseline;
+  };
+
+  function openResetDialog(mode) {
+    if ($("more-menu")) $("more-menu").open = false;
+    const spec = resetModes[mode];
+    if (!spec || !state?.floors.length || importing || resetting) return;
+    pendingReset = mode;
+    $("reset-title").textContent = spec.title;
+    $("reset-description").textContent = spec.description;
+    $("confirm-reset").textContent = spec.confirm;
+    $("reset-error").textContent = "";
+    $("reset-dialog").showModal();
   }
 
   async function confirmReset() {
-    if (!state || resetting || importing || !$("reset-dialog").open) return;
+    const spec = resetModes[pendingReset];
+    if (!spec || !state || resetting || importing || !$("reset-dialog").open) return;
     resetting=true;
     $("confirm-reset").disabled=$("cancel-reset").disabled=true;
     $("reset-error").textContent="";
     clearTimeout(draftTimer);
     try {
-      const next=initializedProject();
+      for (const floor of state.floors) collect(floor);
+      const next=spec.apply(state);
       await writeQueue;
       if (draftDB) await writeDraft(next,true);
       for (const id of frames.keys()) unload(id);
@@ -415,7 +451,7 @@
       queuedImport=[];
       $("reset-dialog").close();
       activate(state.activeFloorId,true);
-      notice(draftDB?"工程已初始化。":"工程已初始化。保存 HTML 可保留此次初始化的结果。");
+      notice(draftDB?spec.done:spec.done+"保存 HTML 可保留此次修改。");
     } catch (error) {
       $("reset-error").textContent=error.message;
     } finally {
@@ -548,14 +584,14 @@
   };
 
   $("add-project").addEventListener("click",()=>$("project-file").click());
+  $("tab-add-project")?.addEventListener("click",()=>$("project-file").click());
+  $("empty-import")?.addEventListener("click",()=>$("project-file").click());
   $("project-file").addEventListener("change",offerImport);
-  $("reset-project").addEventListener("click",()=>{
-    if (!state || importing || resetting) return;
-    $("reset-error").textContent="";
-    $("reset-dialog").showModal();
-  });
+  $("clear-ap-wires")?.addEventListener("click",()=>openResetDialog("ap-wires"));
+  $("reset-layout")?.addEventListener("click",()=>openResetDialog("layout"));
   $("confirm-reset").addEventListener("click",confirmReset);
   $("reset-dialog").addEventListener("cancel",event=>{if(resetting)event.preventDefault();});
+  $("reset-dialog").addEventListener("close",()=>{if(!resetting)pendingReset="";});
   $("confirm-import").addEventListener("click",confirmImport);
   $("import-dialog").addEventListener("cancel",event=>{if(importing)event.preventDefault();});
   $("import-dialog").addEventListener("close",()=>{if(!importing)queuedImport=[];});
@@ -572,7 +608,15 @@
     if (tools) tools.action(button.dataset.floorAction);
     else notice("请先选择图纸。");
   });
-  $("menu").addEventListener("click",event=>{if(event.target.closest("button"))$("menu").open=false;});
+  for (const menuId of ["menu","more-menu"]) {
+    $(menuId)?.addEventListener("click",event=>{if(event.target.closest("button"))$(menuId).open=false;});
+  }
+  document.addEventListener("pointerdown",event=>{
+    for (const menuId of ["menu","more-menu"]) {
+      const m=$(menuId);
+      if (m?.open && !m.contains(event.target)) m.open=false;
+    }
+  });
 
   async function boot() {
     try {
@@ -582,8 +626,16 @@
       const saved=await draftRead().catch(()=>null);
       draftGeneration=saved?.draftGeneration??null;
       try { state=saved?normalizeState(saved):embedded; } catch { state=embedded; }
+      if (saved && state!==embedded) {
+        const embeddedById=new Map(embedded.floors.map(f=>[f.id,f]));
+        for (const floor of state.floors) {
+          const src=embeddedById.get(floor.id);
+          const rawSaved=saved.floors?.find(f=>f.id===floor.id);
+          if (src && !Array.isArray(rawSaved?.baseComponents))
+            floor.baseComponents=structuredClone(src.baseComponents);
+        }
+      }
       activate(state.activeFloorId);
-      $("reset-project").disabled=false;
       document.body.dataset.ready="true";
     } catch (error) { notice(error.message); }
   }

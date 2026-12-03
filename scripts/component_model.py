@@ -98,7 +98,9 @@ def section_extents(item):
 
 def rf_fields(row, kind, spec):
     allowed = (spec["material"],) if kind == "wall" else CATALOG["materials"][kind]
-    material = choice(row.get("material", allowed[0]), allowed, "component material")
+    default_mat = spec.get("defaultMaterial")
+    fallback = default_mat if default_mat in allowed else allowed[0]
+    material = choice(row.get("material", fallback), allowed, "component material")
     loss = row.get("lossDb", {})
     if not isinstance(loss, dict) or any(band not in BANDS for band in loss):
         raise ValueError("Component attenuation must use the 2.4, 5 and 6 GHz bands.")
@@ -180,10 +182,11 @@ def normalize_components(rows, bounds):
                 item["sourceDetail"] = source_detail
                 if "detailLines" in row:
                     item["detailLines"] = facility_detail_lines(row["detailLines"])
-            if row["type"] == "furniture.meeting":
-                seats = row.get("seats", 8)
-                if type(seats) is not int or not 2 <= seats <= 30:
-                    raise ValueError("Meeting furniture supports 2–30 seats.")
+            seat_spec = spec.get("seats")
+            if seat_spec:
+                seats = row.get("seats", seat_spec["default"])
+                if type(seats) is not int or not seat_spec["min"] <= seats <= seat_spec["max"]:
+                    raise ValueError(f"{row['type']} supports {seat_spec['min']}–{seat_spec['max']} seats.")
                 item["seats"] = seats
         normalized.append(item)
 

@@ -52,13 +52,19 @@ class Components(unittest.TestCase):
         with TemporaryDirectory() as temp:
             path = Path(temp) / "build.html"
             designer.write_project(state, path)
+            html_text = path.read_text(encoding="utf-8")
+            self.assertEqual(designer.APP_VERSION, (ROOT / "VERSION").read_text(encoding="utf-8").strip())
+            self.assertIn(f"AP Designer v{designer.APP_VERSION}", html_text)
+            self.assertNotIn("%%APP_VERSION%%", html_text)
             recovered = designer.load_project(path)
         self.assertEqual(recovered["floors"][0]["project"]["components"], floor["project"]["components"])
+        self.assertEqual(recovered["floors"][0]["baseComponents"], floor["project"]["components"])
 
     def test_cli_component_patch_is_atomic(self):
         folder = ROOT / "assets" / "examples"
         data = json.loads((folder / "component-input.json").read_text(encoding="utf-8"))
         floor = designer.image_floor(data["floors"][0], folder)
+        original_base = json.loads(json.dumps(floor["baseComponents"]))
         state = {"floors": [floor]}
         patch = {"schemaVersion": 1, "floorId": floor["id"], "operations": [
             {"op": "remove", "type": "component", "id": "corridor-north"}
@@ -72,6 +78,8 @@ class Components(unittest.TestCase):
         items = {item["id"]: item for item in floor["project"]["components"]}
         self.assertEqual(items["single-door"]["state"], "open")
         self.assertEqual(items["single-door"]["wallId"], "corridor-north")
+        # Baseline components snapshot remains untouched across edits
+        self.assertEqual(floor["baseComponents"], original_base)
 
     @unittest.skipUnless(shutil.which("pdftoppm"), "Poppler is unavailable")
     def test_pdf_and_its_rendered_png_use_identical_coordinates(self):
@@ -94,6 +102,27 @@ class Components(unittest.TestCase):
             data["source"] = {"file":"reference.png"}
             parsed_png = designer.image_floor(data, folder)
             self.assertEqual(parsed_pdf["project"]["components"], parsed_png["project"]["components"])
+
+    def test_extended_cad_types_and_symbol_gallery_build(self):
+        folder = ROOT / "assets" / "examples"
+        data = json.loads((folder / "symbol-gallery-input.json").read_text(encoding="utf-8"))
+        floor = designer.image_floor(data["floors"][0], folder)
+        items = {item["id"]: item for item in floor["project"]["components"]}
+        self.assertEqual(items["w-curtain"]["material"], "glass")
+        self.assertEqual(items["col-steel"]["material"], "metal")
+        self.assertEqual(items["furn-cluster"]["seats"], 4)
+        self.assertEqual(items["furn-table"]["seats"], 6)
+        self.assertNotIn("material", items["fac-esc"])
+        self.assertNotIn("material", items["fac-void"])
+        self.assertNotIn("material", items["furn-bed"])
+        # Reject out-of-range seat counts on desk.cluster and furniture.table
+        bad = json.loads(json.dumps(data["floors"][0]))
+        bad["components"] = [{"id": "bad-cl", "type": "desk.cluster", "center": [200, 200], "width": 80, "depth": 40, "seats": 13}]
+        with self.assertRaisesRegex(ValueError, "2–12 seats"):
+            designer.image_floor(bad, folder)
+        bad["components"] = [{"id": "bad-tb", "type": "furniture.table", "center": [200, 200], "width": 60, "depth": 60, "seats": 1}]
+        with self.assertRaisesRegex(ValueError, "2–12 seats"):
+            designer.image_floor(bad, folder)
 
 
 if __name__ == "__main__":

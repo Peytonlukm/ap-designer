@@ -6,556 +6,1020 @@
   <meta name="color-scheme" content="light">
   <title>AP Designer 图纸编辑器</title>
   <style>
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 :root {
   color-scheme: light;
   --top-height: 0px;
-  --surface: #fff;
-  --background: #edf2f2;
-  --canvas: #eaf0f0;
-  --ink: #152b31;
-  --muted: #4c6369;
-  --line: #d9e4e5;
-  --soft: #f5f8f8;
-  --accent: #075e54;
-  --accent-hover: #034a42;
-  --active: #def1ea;
-  --radius: 7px;
-  --mono: "Cascadia Mono", Consolas, monospace;
-  font: 14px/1.5 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --border: #e5e7eb;
+  --border-strong: #d0d5dd;
+  --line: #e5e7eb;
+  --text: #1d2129;
+  --ink: #1d2129;
+  --text-2: #4e5969;
+  --muted: #4e5969;
+  --text-3: #667085;
+  --brand: #2463eb;
+  --accent: #2463eb;
+  --brand-hover: #1d4fd8;
+  --accent-hover: #1d4fd8;
+  --brand-text: #1d4ed8;
+  --brand-soft: #eaf1ff;
+  --active: #eaf1ff;
+  --warning: #d97706;
+  --warning-text: #9a4d06;
+  --warning-soft: #fff5e6;
+  --warning-border: #fde2b8;
+  --danger: #c53030;
+  --danger-hover: #a52424;
+  --danger-soft: #fff0ee;
+  --success: #059669;
+  --success-text: #047857;
+  --success-soft: #ecfdf5;
+  --success-border: #a7f3d0;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --shadow-pop: 0 6px 24px rgba(16, 24, 40, .12), 0 0 0 1px rgba(16, 24, 40, .06);
+  --sans: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "Cascadia Mono", ui-monospace, Consolas, monospace;
+  font: 13px/1.45 var(--sans);
+  color: var(--text);
+  background: var(--bg);
 }
+::selection { background: var(--brand-soft); color: var(--brand-text); }
+* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+*::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
 [hidden] { display: none !important; }
-body { margin: 0; min-height: 100dvh; color: var(--ink); background: var(--background); }
-button, input, textarea, select { font: inherit; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: hidden;
+  color: var(--text);
+  background: var(--bg);
+}
+h1, h2, h3, h4, p { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+input, textarea { caret-color: var(--brand); }
 button, summary, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 button, .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 36px; border-radius: var(--radius); border: 1px solid transparent;
-  padding: 5px 11px; background: transparent; color: var(--ink); cursor: pointer;
-  white-space: nowrap;
+  min-height: 32px; border-radius: var(--radius); border: 1px solid transparent;
+  padding: 0 10px; background: transparent; color: var(--text); cursor: pointer;
+  white-space: nowrap; font-size: 13px; font-weight: 500;
+  transition: background-color .1s ease, border-color .1s ease, color .1s ease;
 }
-button:hover:not(:disabled), .button:hover { background: var(--soft); }
-button:disabled { cursor: default; opacity: .4; }
+button:hover:not(:disabled), .button:hover { background: var(--surface-2); }
+button:disabled { cursor: default; opacity: .45; }
 button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 2px;
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
-button[aria-pressed="true"] { background: var(--active); color: var(--accent-hover); }
+button[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-text); }
+.outline {
+  border-color: var(--border-strong); background: var(--surface); color: var(--text);
+}
+.outline:hover:not(:disabled) { background: var(--surface-2); border-color: #b8c0cc; }
 .primary, button.primary:hover:disabled {
-  background: var(--accent); color: #fff; border-color: var(--accent);
+  background: var(--brand); color: #fff; border-color: var(--brand);
 }
 .primary:hover, button.primary:hover:not(:disabled), .primary.button:hover {
-  background: var(--accent-hover); color: #fff;
+  background: var(--brand-hover); border-color: var(--brand-hover); color: #fff;
 }
-.icon { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.danger { color: var(--danger); }
+.danger:hover:not(:disabled) { background: var(--danger-soft); }
+.icon {
+  width: 16px; height: 16px; flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.icon.sm { width: 14px; height: 14px; }
 .chevron { width: 13px; height: 13px; }
-.symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
-.icon-btn { width: 36px; padding: 0; }
-.top[hidden] { display:none !important; }
-.top {
-  height: var(--top-height); display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 0 18px; background: white; border-bottom: 1px solid var(--line);
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.icon-btn { width: 32px; min-height: 32px; padding: 0; color: var(--text-2); }
+.icon-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+input[type="checkbox"] { accent-color: var(--brand); width: 15px; height: 15px; margin: 0; flex: none; }
+input[type="number"], output, .tab-count, .object-extra, .object-group-count, .asset-size, .heat-ticks span, .fold-badge {
+  font-variant-numeric: tabular-nums;
 }
-.identity { display: flex; align-items: center; gap: 9px; }
+
+/* Standalone header (hidden inside planner iframe) */
+.top[hidden] { display: none !important; }
+.top {
+  height: var(--top-height); display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.identity { display: flex; align-items: center; gap: 10px; }
 .floor-mark {
-  display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px;
-  background: var(--accent); color: white; font: 600 14px var(--mono); letter-spacing: -.4px;
+  display: grid; place-items: center; width: 28px; height: 28px; flex: none;
+  background: var(--brand); color: #fff; font: 600 12px var(--mono);
   border-radius: var(--radius);
 }
-h1, h2, h3, p { margin: 0; }
-h1 { font-weight: 700; font-size: 17px; line-height: 1.2; letter-spacing: -.2px; }
-.identity p { font-size: 11px; line-height: 1.25; color: var(--muted); margin-top: 1px; }
-.file-tools { display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
-.file-tools > button, .file-tools summary { min-height: 32px; padding: 3px 9px; font-size: 13px; }
+.top h1 { font-weight: 600; font-size: 17px; line-height: 1.2; letter-spacing: -.015em; }
+.identity p { font-size: 12px; color: var(--text-3); }
+.file-tools { display: flex; align-items: center; gap: 6px; }
+
+/* Menus */
 .menu { position: relative; }
 .menu summary { list-style: none; }
 .menu summary::-webkit-details-marker { display: none; }
 .menu-body {
-  position: absolute; z-index: 5; top: calc(100% + 7px); right: 0; width: 177px;
-  padding: 5px; background: white; border: 1px solid var(--line); border-radius: var(--radius);
-  box-shadow: 0 8px 25px #183b4220;
+  position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; min-width: 184px;
+  padding: 6px; background: var(--surface); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
 }
-.menu-body button { width: 100%; justify-content: flex-start; }
-.layer-body { width: 151px; }
+.menu-body button { width: 100%; justify-content: flex-start; min-height: 32px; padding: 0 10px; }
+.layer-body { width: 176px; }
 .layer-body label {
-  display: flex; gap: 9px; align-items: center; padding: 6px; cursor: pointer; font-size: 13px;
+  display: flex; gap: 8px; align-items: center; padding: 6px 8px;
+  border-radius: var(--radius); cursor: pointer; font-size: 13px; color: var(--text);
 }
-input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+.layer-body label:hover { background: var(--surface-2); }
+.layer-divider { height: 1px; background: var(--border); margin: 5px 4px; }
 
+/* Main 3-column Edge-to-Edge Workspace */
 .workspace {
-  display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: 14px;
-  padding: 14px 18px 18px; height: 100dvh; min-height: min(520px,100dvh);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 320px;
+  gap: 0;
+  padding: 0;
+  height: 100dvh;
+  min-height: min(480px, 100dvh);
+  background: var(--bg);
 }
-.drawing, .sidebar {
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--radius); min-width: 0; overflow: hidden;
+
+/* Left Tool Rail (56px, icon + 11px label) */
+.tool-rail {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 4px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto; overflow-x: hidden;
+  z-index: 3;
 }
-.drawing { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
-.tool-group { display: flex; align-items: center; gap: 3px; }
-.history-group { border-left: 1px solid var(--line); padding-left: 9px; }
-.layer-group { margin-left: auto; }
+.rail-group { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
+.rail-sep { width: 28px; height: 1px; background: var(--border); margin: 6px 0; flex: none; }
+.rail-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  width: 48px; height: 48px; min-height: 48px; padding: 4px 2px;
+  border: 1px solid transparent; border-radius: var(--radius);
+  background: transparent; color: var(--text-2); font-size: 11px; font-weight: 500; line-height: 1.1;
+}
+.rail-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.rail-btn[aria-pressed="true"] {
+  background: var(--brand-soft); color: var(--brand-text); border-color: #c7d9fd; font-weight: 600;
+}
+.rail-btn .icon { width: 18px; height: 18px; }
+
+/* Center Drawing Column */
+.drawing {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0; min-height: 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+.drawing-controls { z-index: 4; background: var(--surface); min-width: 0; }
+
+/* Context Bar (44px) */
+.context-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-width: 0; min-height: 44px; padding: 6px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.context-left, .context-right {
+  display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: nowrap;
+}
+.context-right { flex: none; gap: 6px; }
+.map-key {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-width: 0; max-width: 240px;
+  font-size: 13px; font-weight: 600; color: var(--text);
+}
+.map-key .icon { color: var(--text-3); }
+#floor-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.scale-badge {
+  min-height: 26px; height: 26px; padding: 0 9px;
+  border-radius: 4px; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--success-border);
+  background: var(--success-soft); color: var(--success-text);
+}
+.scale-badge:hover:not(:disabled) { background: #d1fae5; }
+#scale-calibrate.scale-pending {
+  border-color: var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+#scale-calibrate.scale-pending:hover:not(:disabled) { background: #fde9c9; }
+
+.segmented {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px; border-radius: var(--radius);
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.segmented button {
+  min-height: 24px; height: 24px; padding: 0 9px;
+  font-size: 12px; font-weight: 500; border-radius: 4px;
+  border: 0; color: var(--text-2); background: transparent;
+}
+.segmented button:hover:not(:disabled) { color: var(--text); background: rgba(255,255,255,.65); }
+.segmented button[aria-pressed="true"] {
+  background: var(--surface); color: var(--text); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
+}
+
+.tool-group { display: flex; align-items: center; gap: 2px; }
+.history-group { padding-right: 6px; border-right: 1px solid var(--border); }
+.context-bar .icon-btn { width: 28px; min-height: 28px; height: 28px; }
+.context-bar .menu > summary.button {
+  min-height: 28px; height: 28px; padding: 0 9px;
+  font-size: 12px; border: 1px solid var(--border-strong); background: var(--surface);
+}
+.context-bar .menu > summary.button:hover { background: var(--surface-2); }
+
+/* Plan Alert Banner */
+.plan-alert {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px;
+  background: var(--warning-soft);
+  border-bottom: 1px solid var(--warning-border);
+  color: var(--warning-text); font-size: 12px;
+}
+.plan-alert .alert-icon { color: var(--warning); }
+.plan-alert span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.plan-alert .alert-action {
+  flex: none; min-height: 24px; height: 24px; padding: 0 8px; font-size: 12px;
+  border-color: var(--warning-border); background: var(--surface); color: var(--warning-text);
+}
+.plan-alert .alert-action:hover { background: #fff9f0; }
+
+/* Canvas (Edge-to-Edge, zero SVG filters) */
 .canvas {
-  position: relative; display: grid; grid-template-rows: 44px minmax(0,1fr) 46px; min-width: 0;
-  background-color: var(--canvas); overflow: hidden;
-  background-image: radial-gradient(#87a1a455 1px, transparent 1px);
+  position: relative;
+  min-width: 0; min-height: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(148, 163, 184, .34) 1px, transparent 1px);
   background-size: 18px 18px;
+  overflow: hidden;
 }
-.canvas-head, .canvas-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px;
-  z-index: 1; pointer-events: none;
+#map {
+  width: 100%; height: 100%; display: block;
+  touch-action: none; user-select: none; overflow: hidden;
 }
-.canvas-head > *, .canvas-foot > * { pointer-events: auto; }
-.canvas-foot { justify-content: flex-end; }
-.map-key, .zoom, .segmented {
-  display: inline-flex; align-items: center; border: 1px solid var(--line); background: white; border-radius: var(--radius);
-}
-.map-key { gap: 7px; padding: 5px 9px; line-height: 22px; font-size: 13px; }
-.map-key .icon { color: var(--accent); }
-.segmented { padding: 2px; gap: 2px; }
-.segmented button { font-size: 12px; min-height: 27px; padding: 3px 8px; }
-.zoom { justify-content: center; padding: 1px 3px; gap: 3px; }
-.zoom button { min-height: 30px; width: 31px; font-size: 18px; }
-.zoom .fit { border-left: 1px solid var(--line); border-radius: 0; width: 34px; }
-#zoom-level { min-width: 43px; text-align: center; font: 12px var(--mono); }
-#map { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; overflow: hidden; }
-#map .paper { fill: #fff; }
-#map .paper { filter: drop-shadow(0px 1px 3px #12383b28); }
+#map .paper { fill: #ffffff; stroke: #e5e7eb; stroke-width: 1; }
 #canvas[data-mode="pan"] #map, #canvas[data-space="true"] #map { cursor: grab; }
 #canvas[data-dragging="true"] #map { cursor: grabbing; }
-#canvas[data-mode="ap"] #map, #canvas[data-mode="wire"] #map { cursor: crosshair; }
-#canvas[data-mode="select"] [data-object], #canvas[data-mode="select"] [data-vertex] { cursor: move; }
-.status-bar { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; color: var(--muted); font-size: 12px; }
-#save-state { text-align: right; white-space: nowrap; }
-.sidebar { display: grid; grid-template-rows: auto minmax(0,1fr); }
-.tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line);
+#canvas[data-mode="ap"] #map,
+#canvas[data-mode="wire"] #map,
+#canvas[data-mode="photo"] #map,
+#canvas[data-mode="wall"] #map,
+#canvas[data-mode="sample"] #map,
+#canvas[data-mode="risk-sample"] #map,
+#canvas[data-mode="neighbor-place"] #map,
+#canvas[data-mode="survey-place"] #map,
+#canvas[data-mode="calibrate"] #map,
+#canvas[data-mode="component-place"] #map { cursor: crosshair; }
+#canvas[data-mode="select"] [data-object],
+#canvas[data-mode="select"] [data-vertex],
+#canvas[data-mode="select"] [data-photo],
+#canvas[data-mode="select"] [data-component] { cursor: move; }
+#canvas[data-mode="select"] [data-wall] { cursor: pointer; }
+#canvas[data-bulk-selection][data-mode="select"] #map [data-object] { cursor: pointer; }
+#canvas:is([data-mode="select"],[data-mode="ap"]):not([data-space="true"]) .plan-alert-hit {
+  pointer-events: stroke; cursor: pointer;
 }
-.tabs button { font-size: 13px; font-weight: 650; }
-#object-count { min-width: 18px; padding: 1px 4px; background: #e7eeed; color: var(--muted); border-radius: 4px; font: 11px var(--mono); }
-.panel { padding: 15px 14px; overflow: auto; }
-.panel h2 { font-size: 17px; font-weight: 700; }
-.panel h3 { font-size: 13px; }
-.panel-intro { color: var(--muted); font-size: 12px; margin-top: 3px; }
-.room-group { margin-top: 13px; }
-.room-group h3 { font-size: 12px; color: var(--muted); font-weight: 650; padding-bottom: 4px; }
-.room-names { display: flex; flex-wrap: wrap; gap: 4px; }
-.room-names button {
-  min-height: 27px; padding: 3px 7px; font-size: 12px; background: #f3f7f7; border-color: #e9f0f0;
+#canvas:is([data-mode="select"],[data-mode="ap"]):not([data-space="true"]) [data-pair-coverage] circle {
+  pointer-events: all; cursor: pointer;
 }
-.room-names button[aria-pressed="true"] { background: var(--active); border-color: #a9d4c8; }
-.analysis-note, .room-note { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 11px; }
-.analysis-note p, .room-note p { color: #3b555c; margin-top: 5px; font-size: 12px; }
-.analysis-note .muted { color: var(--muted); }
-.counters { display: flex; gap: 16px; padding: 9px 0; color: var(--muted); font-size: 12px; }
-.counters span { display: flex; align-items: center; gap: 6px; }
-.counters b { font-family: var(--mono); color: var(--ink); }
-.legend-ap { width: 9px; height: 9px; background: #087a68; border-radius: 50%; }
-.legend-wire { width: 13px; border-top: 2px solid #2368b1; }
-.empty { padding: 11px 0; color: var(--muted); font-size: 13px; }
-.object-row {
-  width: 100%; min-width: 0; justify-content: flex-start; min-height: 35px;
-  padding: 5px 7px; border-bottom: 1px solid #edf2f2;
+[data-pair-coverage]:focus-visible circle, [data-pair-coverage][aria-pressed="true"] circle {
+  stroke: #ffffff; stroke-width: 2.1;
 }
-.object-row .icon { color: var(--accent); }
-.object-row[data-type="wire"] .icon { color: #2368b1; }
-.object-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.object-extra { margin-left: auto; color: var(--muted); font: 11px var(--mono); }
-#inspector { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-#inspector h3 { margin-bottom: 7px; }
-#inspector label { font-size: 12px; display: block; color: var(--muted); margin: 8px 0 2px; }
+
+/* Floating Bottom Controls */
+.canvas-foot {
+  position: absolute; left: 12px; right: 12px; bottom: 12px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  z-index: 4; pointer-events: none;
+}
+.canvas-foot > * { pointer-events: auto; }
+.finish-wire-btn {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  box-shadow: var(--shadow-pop);
+}
+.zoom {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  background: var(--surface); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+}
+.zoom .icon-btn { width: 28px; min-height: 28px; height: 28px; border-radius: 5px; }
+.zoom .fit { margin-left: 2px; border-left: 1px solid var(--border); border-radius: 0 5px 5px 0; width: 30px; }
+#zoom-level {
+  min-width: 46px; text-align: center;
+  font: 500 12px var(--mono); color: var(--text-2);
+}
+
+/* Floating Object Inspector Card */
+#inspector {
+  --card-gap: 12px;
+  position: absolute; z-index: 7;
+  top: var(--card-gap); right: var(--card-gap);
+  width: min(312px, calc(100% - 2 * var(--card-gap)));
+  max-height: calc(100% - 64px);
+  display: flex; flex-direction: column; overflow: hidden;
+  margin: 0; padding: 0; border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+#inspector[data-side="left"] { left: var(--card-gap); right: auto; }
+#inspector .selection-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+#inspector .selection-card-head h2 { font-size: 14px; font-weight: 600; color: var(--text); }
+#close-inspector { width: 28px; min-height: 28px; height: 28px; padding: 0; }
+.selection-card-body {
+  min-height: 0; padding: 12px; overflow: auto; overscroll-behavior: contain;
+}
+#inspector label {
+  font-size: 12px; font-weight: 500; display: block; color: var(--text-2); margin: 10px 0 4px;
+}
+#inspector .selection-card-body > label:first-child { margin-top: 0; }
 #inspector input, #inspector textarea, #inspector select {
-  width: 100%; min-height: 34px; border: 1px solid #bdced0; background: white;
-  color: var(--ink); border-radius: var(--radius); padding: 4px 7px;
+  width: 100%; min-height: 32px; border: 1px solid var(--border-strong);
+  background: var(--surface); color: var(--text); border-radius: var(--radius);
+  padding: 5px 8px; font-size: 13px;
+}
+#inspector input:focus, #inspector textarea:focus, #inspector select:focus,
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgba(36, 99, 235, .18);
 }
 #inspector textarea { resize: vertical; }
-.selection-detail { font-size: 12px; color: var(--muted); margin-top: 6px; white-space: pre-line; overflow-wrap: anywhere; }
-.vertex-actions, .form-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-.vertex-actions button { font-size: 12px; min-height: 28px; padding: 3px 6px; border-color: var(--line); }
-.danger { color: #9b302a; }
-dialog {
-  width: min(525px, calc(100% - 24px)); padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius);
-  color: var(--ink); max-height: calc(100dvh - 24px);
+#inspector .selection-card-actions {
+  flex-shrink: 0; margin: 0; padding: 10px 12px;
+  border-top: 1px solid var(--border); background: var(--surface-2);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-dialog::backdrop { background: #132e36a0; }
-.dialog-head { display: flex; justify-content: space-between; align-items: center; }
-dialog h2 { font-size: 18px; }
-dt { font-weight: 650; margin-top: 11px; }
-dd { margin-left: 0; color: var(--muted); }
-#toast {
-  position: fixed; z-index: 10; bottom: 22px; left: 50%; transform: translateX(-50%);
-  max-width: min(550px, calc(100vw - 24px)); padding: 10px 15px; border-radius: var(--radius);
-  background: #143739; color: white; box-shadow: 0 6px 22px #15323440; text-align: center;
+.selection-detail {
+  font-size: 12px; color: var(--text-2); margin-top: 8px;
+  white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5;
+}
+.vertex-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.vertex-actions button { font-size: 12px; min-height: 28px; padding: 0 8px; border-color: var(--border-strong); }
+.ap-preset {
+  margin: 0 0 10px; padding: 10px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.preset-fields { display: grid; gap: 8px; }
+.preset-fields label { display: grid; gap: 4px; margin: 0 !important; min-width: 0; }
+.preset-fields select { min-width: 0; max-width: 100%; }
+.preset-details {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px;
+  margin-top: 8px; font-size: 12px; color: var(--text-2);
+}
+.preset-details a { white-space: nowrap; color: var(--brand-text); }
+#preset-custom { margin-top: 8px; min-height: 28px; font-size: 12px; }
+#edit-selected-radio { margin-top: 8px; width: 100%; }
+
+/* Non-modal Visual Component Library Flyout */
+dialog.flyout {
+  position: absolute; z-index: 8;
+  top: 8px; left: 8px; bottom: 8px; right: auto;
+  width: min(312px, calc(100% - 16px));
+  height: calc(100% - 16px); max-height: calc(100% - 16px);
+  margin: 0; padding: 0; border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+dialog.flyout[open] { display: flex; flex-direction: column; }
+.flyout-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid var(--border); flex: none;
+}
+.flyout-head h2 { font-size: 14px; font-weight: 600; color: var(--text); }
+.flyout-search {
+  position: relative; padding: 8px 10px; border-bottom: 1px solid var(--border); flex: none;
+}
+.flyout-search .icon {
+  position: absolute; left: 19px; top: 50%; transform: translateY(-50%);
+  color: var(--text-3); pointer-events: none;
+}
+.flyout-search input {
+  width: 100%; height: 30px; padding: 0 10px 0 30px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: var(--surface-2); font-size: 12px; color: var(--text);
+}
+.flyout-search input:focus {
+  outline: none; background: var(--surface); border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgba(36, 99, 235, .18);
+}
+.flyout-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px 10px 6px;
+  border-bottom: 1px solid var(--border); background: var(--surface); flex: none;
+}
+.flyout-tabs button {
+  position: relative; min-height: 30px; height: 30px; padding: 4px 8px;
+  border: 0; border-radius: var(--radius); background: transparent;
+  color: var(--text-2); font-size: 12px; font-weight: 500;
+}
+.flyout-tabs button:hover { color: var(--text); background: var(--surface-2); }
+.flyout-tabs button[aria-pressed="true"] { color: var(--brand-text); font-weight: 600; background: var(--brand-soft); }
+.flyout-body { flex: 1; min-height: 0; overflow: auto; padding: 10px; }
+.catalog-family + .catalog-family { margin-top: 14px; }
+.catalog-family-title {
+  font-size: 11px; font-weight: 600; color: var(--text-3);
+  margin-bottom: 6px; letter-spacing: .02em;
+}
+.catalog-cards {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+}
+.catalog-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+  padding: 6px 4px 5px; min-height: 76px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); text-align: center;
+  white-space: normal;
+}
+.catalog-card:hover {
+  border-color: #93b4fd; background: var(--brand-soft); color: var(--brand-text);
+}
+.catalog-card svg {
+  width: 64px; height: 42px; display: block; flex: none; overflow: visible;
+}
+.catalog-card span {
+  font-size: 11px; font-weight: 500; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+#component-list { display: flex; flex-direction: column; gap: 2px; }
+
+/* Status Bar */
+.status-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-width: 0; overflow: hidden;
+  min-height: 30px; padding: 6px 12px;
+  background: var(--surface); border-top: 1px solid var(--border);
+  color: var(--text-3); font-size: 12px; line-height: 1.3;
+}
+#mode-tip { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.save-pill { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); flex: none; }
+
+/* Right Sidebar (320px) */
+.sidebar {
+  display: grid; grid-template-rows: 38px minmax(0, 1fr);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  min-width: 0; min-height: 0; overflow: hidden;
+}
+.tabs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.tabs button {
+  position: relative; min-height: 38px; height: 38px; padding: 0 4px; gap: 4px;
+  border: 0; border-radius: 0; background: transparent;
+  color: var(--text-2); font-size: 13px; font-weight: 500; min-width: 0;
+}
+.tabs button:hover { color: var(--text); background: var(--surface-2); }
+.tabs button[aria-pressed="true"] { color: var(--brand-text); font-weight: 600; background: transparent; }
+.tabs button[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 8px; right: 8px; bottom: 0;
+  height: 2px; background: var(--brand); border-radius: 2px 2px 0 0;
+}
+.tabs button:focus-visible { outline-offset: -2px; }
+#object-count, .tab-count {
+  min-width: 18px; padding: 0 5px; height: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-2); border-radius: 999px; font: 500 11px var(--mono);
+}
+.tabs button[aria-pressed="true"] #object-count,
+.tabs button[aria-pressed="true"] .tab-count {
+  background: var(--brand-soft); border-color: #c7d9fd; color: var(--brand-text);
 }
 
-@media (max-width: 875px) {
-  .workspace { grid-template-columns: minmax(0,1fr); height: auto; padding: 9px; gap: 9px; }
-  .drawing { grid-template-rows: auto clamp(405px,66svh,640px) auto; }
-  .panel { overflow: visible; }
-}
-@media (max-width: 530px) {
-  .top { flex-wrap: wrap; height: auto; justify-content: flex-start; gap: 3px; padding: 5px 9px; }
-  .identity { flex: 1 0 100%; gap: 7px; }
-  .identity p { display: none; }
-  .floor-mark { width: 27px; height: 27px; flex-basis: 27px; }
-  h1 { font-size: 16px; }
-  .file-tools { justify-content: flex-start; gap: 2px; }
-  .file-tools > button, .file-tools summary { padding: 3px 7px; font-size: 12px; min-height: 31px; }
-  .toolbar { padding: 4px 5px; gap: 3px 5px; }
-  .tool-group { gap: 1px; }
-  .toolbar button, .toolbar summary { gap: 3px; padding: 3px 6px; min-height: 32px; font-size: 12px; }
-  .toolbar .icon-btn { width: 27px; padding: 0; }
-  .history-group { padding-left: 3px; }
-  .drawing { grid-template-rows: auto clamp(365px,calc(78vw + 95px),505px) auto; }
-  .canvas-head, .canvas-foot { padding: 0 6px; }
-  .status-bar { font-size: 11px; padding: 5px 7px; }
+.panel { padding: 14px 14px 20px; overflow: auto; min-height: 0; }
+.panel h2 { font-size: 15px; font-weight: 600; color: var(--text); }
+.panel h3 { font-size: 13px; font-weight: 600; color: var(--text); }
+.panel-intro { color: var(--text-3); font-size: 12px; margin-top: 4px; line-height: 1.5; }
+.section-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.section-title button, .rf-actions button, .photo-item-actions button {
+  min-height: 28px; height: 28px; padding: 0 9px; font-size: 12px;
 }
 
-
-.workspace { grid-template-columns:minmax(0,1fr) 330px; }
-.tabs { grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; }
-.tabs button { padding-inline:4px; min-width:0; gap:3px; }
-.tab-count { min-width:16px; padding:1px 3px; background:#e7eeed; color:var(--muted); border-radius:4px; font:11px var(--mono); }
-#canvas[data-mode="photo"] #map, #canvas[data-mode="wall"] #map, #canvas[data-mode="sample"] #map { cursor:crosshair; }
-#canvas[data-mode="select"] [data-photo] { cursor:move; }
-#canvas[data-mode="select"] [data-wall] { cursor:pointer; }
-#canvas[data-mode="select"] [data-component] { cursor:move; }
-#canvas[data-mode="component-place"] #map { cursor:crosshair; }
-#component-library-dialog .component-catalog-controls { display:grid; gap:8px; margin-block:12px; }
-#component-list { display:grid; gap:5px; max-height:40vh; overflow:auto; }
-.rf-derived-obstacle { fill:none; stroke:#bd5830; stroke-width:2; stroke-dasharray:5 2; pointer-events:none; }
-.section-title { display:flex; align-items:center; justify-content:space-between; gap:6px; }
-.section-title button, .rf-actions button, .photo-item-actions button { min-height:30px; padding:3px 7px; font-size:12px; }
-.field label { font-size:12px; margin:0 0 3px; display:block; color:var(--muted); }
-.field input, .field select, .field textarea {
-  width:100%; min-width:0; min-height:34px; padding:4px 7px; border:1px solid #bdced0;
-  background:white; color:var(--ink); border-radius:var(--radius);
+/* Overview Panel */
+.room-group { margin-top: 14px; }
+.room-group h3 {
+  font-size: 11px; color: var(--text-3); font-weight: 600;
+  padding-bottom: 6px; letter-spacing: .02em;
 }
-.field textarea { resize:vertical; }
-#photo-form { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
-#photo-form .field { margin-top:8px; }
-.asset-size { color:var(--muted); font:11px/1.5 var(--mono); padding:5px 0; }
-.asset-size:empty { display:none; }
-.photo-gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0; }
-.photo-card { min-width:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+.room-names { display: flex; flex-wrap: wrap; gap: 6px; }
+.room-names button {
+  min-height: 26px; height: 26px; padding: 0 10px;
+  font-size: 12px; font-weight: 500; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+}
+.room-names button:hover { background: #eef1f5; color: var(--text); }
+.room-names button[aria-pressed="true"] {
+  background: var(--brand-soft); border-color: #93b4fd; color: var(--brand-text); font-weight: 600;
+}
+.room-note {
+  margin-top: 12px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.room-note p { color: var(--text-2); margin-top: 4px; font-size: 12px; line-height: 1.5; }
+.overview-tips { margin-top: 16px; }
+.overview-tips p { color: var(--text-2); font-size: 12px; line-height: 1.55; margin-top: 6px; }
+.overview-tips p:first-child { margin-top: 0; }
+.overview-tips .muted { color: var(--text-3); }
+
+/* Objects Panel */
+#objects { padding-top: 0; }
+.objects-sticky {
+  position: sticky; top: 0; z-index: 2;
+  background: var(--surface); padding: 12px 0 10px;
+  border-bottom: 1px solid var(--border); margin-bottom: 10px;
+}
+.bulk-toolbar { display: grid; grid-template-columns: auto auto; gap: 6px; margin-top: 8px; justify-content: start; }
+#bulk-count { grid-column: 1 / -1; min-height: 1.4em; font-size: 12px; color: var(--text-3); }
+#bulk-count[data-active] { font-weight: 600; color: var(--brand-text); }
+#bulk-edit:enabled { background: var(--brand); border-color: var(--brand); color: #fff; }
+#bulk-edit:enabled:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+.object-group {
+  margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.object-group:first-child { margin-top: 0; }
+.object-group-heading {
+  display: flex; gap: 8px; justify-content: space-between; align-items: center;
+  padding: 6px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.panel .object-group-heading h3 {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--text-2);
+}
+.object-group-count {
+  padding: 0 6px; height: 18px; display: inline-flex; align-items: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  color: var(--text-3); font: 500 11px var(--mono);
+}
+.object-select-all, .object-check {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 32px; min-height: 30px; cursor: pointer;
+}
+.object-select-all { font-size: 12px; color: var(--text-2); }
+.object-choice {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 2px;
+  align-items: stretch; padding: 2px 4px 2px 2px;
+  background: var(--surface);
+}
+.object-choice + .object-choice { border-top: 1px solid var(--border); }
+.object-row {
+  width: 100%; min-width: 0; justify-content: flex-start; min-height: 32px;
+  padding: 4px 8px; border-radius: 5px; font-weight: 500; font-size: 13px;
+}
+.object-row .icon { color: var(--brand); }
+.object-row[data-type="wire"] .icon { color: #db2777; }
+.object-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.object-extra { margin-left: auto; color: var(--text-3); font: 11px var(--mono); max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.object-choice[data-selection] { background: var(--brand-soft); }
+.object-choice[data-selection] .object-row {
+  color: var(--brand-text);
+  background: var(--brand-soft);
+  border-color: #93b4fd;
+}
+.object-choice[data-selection] .object-name { font-weight: 600; }
+.object-choice[data-selection] .object-row .icon,
+.object-choice[data-selection] .object-extra { color: var(--brand-text); }
+.object-choice .object-row:focus-visible { outline-offset: -2px; }
+.object-group-empty { color: var(--text-3); font-size: 12px; margin: 10px; }
+.empty { padding: 12px 0; color: var(--text-3); font-size: 12px; }
+
+/* Photos Panel */
+.asset-size { color: var(--text-3); font: 11px/1.5 var(--mono); padding: 6px 0 4px; }
+.asset-size:empty { display: none; }
+#photo-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+#photo-form .field { margin-top: 8px; }
+.photo-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.photo-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
 .photo-thumbnail, .photo-missing {
-  background:var(--soft); padding:0; display:grid; place-items:center; width:100%; aspect-ratio:4/3; border:0;
-  border-radius:0; font-size:12px; color:var(--muted);
+  background: var(--surface-2); padding: 0; display: grid; place-items: center;
+  width: 100%; aspect-ratio: 4/3; border: 0; border-radius: 0; font-size: 12px; color: var(--text-3);
 }
-.photo-thumbnail:focus-visible { outline-offset:-2px; }
-.photo-thumbnail img { width:100%; height:100%; aspect-ratio:4/3; object-fit:cover; }
-.photo-caption { display:block; padding:5px 6px 0; font-size:11px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.photo-item-actions { display:flex; justify-content:space-between; padding:0 3px 2px; }
-.photo-item-actions button { min-height:26px; padding:2px 4px; }
-.photo-view { width:min(1000px,calc(100% - 24px)); }
-.photo-view h2 { overflow-wrap:anywhere; min-width:0; }
-.photo-view img { display:block; width:auto; height:auto; max-width:100%; max-height:calc(100dvh - 108px); margin:6px auto 0; object-fit:contain; }
-.outline { border-color:var(--line); }
-.toggle-control { display:flex; align-items:center; gap:6px; min-height:30px; font-size:12px; color:var(--muted); }
-.rf-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
-.field input[type="range"] { padding:0; accent-color:var(--accent); border:0; }
-.weak-control { margin-top:6px; }
-.heat-legend { padding:5px 0 7px; }
-.heat-scale { display:grid; grid-template-columns:repeat(6,1fr); height:12px; border-radius:4px; overflow:hidden; }
-.heat-ticks { display:grid; grid-template-columns:repeat(5,1fr); gap:0; margin:0 8.333%; }
-.heat-ticks span { color:var(--muted); padding-top:4px; text-align:center; font:11px var(--mono); }
-.rf-summary, .reading { font-size:12px; line-height:1.55; white-space:pre-line; }
-.rf-summary { min-height:35px; padding:5px 0 8px; color:var(--muted); }
-.rf-actions { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px; }
-.reading { border-left:3px solid var(--accent); background:var(--soft); padding:8px 9px; overflow-wrap:anywhere; }
-.reading p { margin-top:2px; }
-.rf-section { margin-top:13px; padding-top:9px; border-top:1px solid var(--line); }
+.photo-thumbnail:focus-visible { outline-offset: -2px; }
+.photo-thumbnail img { width: 100%; height: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.photo-caption { display: block; padding: 6px 8px 2px; font-size: 11px; color: var(--text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.photo-item-actions { display: flex; justify-content: space-between; padding: 2px 4px 4px; }
+.photo-item-actions button { min-height: 24px; height: 24px; padding: 0 6px; font-size: 11px; }
+
+/* RF Panel: Structured Collapsible Sections */
+#rf-panel { padding: 0; }
+.panel-sec { padding: 14px; }
+.rf-fold { border-top: 1px solid var(--border); }
+.rf-fold > summary {
+  list-style: none; cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 6px;
+  padding: 11px 14px; background: var(--surface);
+  transition: background-color .1s ease;
+}
+.rf-fold > summary::-webkit-details-marker { display: none; }
+.rf-fold > summary:hover { background: var(--surface-2); }
+.fold-chevron { color: var(--text-3); transform: rotate(-90deg); transition: transform .12s ease; }
+.rf-fold[open] > summary .fold-chevron { transform: rotate(0deg); }
+.fold-title { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; min-width: 0; }
+.fold-badge {
+  padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 500;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+  white-space: nowrap; flex: none;
+}
+.fold-badge.warn {
+  background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning-text);
+}
+.fold-badge.active {
+  background: var(--brand-soft); border-color: #c7d9fd; color: var(--brand-text);
+}
+.fold-body { padding: 2px 14px 14px; }
+
+.field label { font-size: 12px; font-weight: 500; margin: 0 0 4px; display: block; color: var(--text-2); }
+.field input, .field select, .field textarea {
+  width: 100%; min-width: 0; min-height: 32px; padding: 5px 8px;
+  border: 1px solid var(--border-strong); background: var(--surface);
+  color: var(--text); border-radius: var(--radius); font-size: 13px;
+}
+.field textarea { resize: vertical; }
+.field input[type="range"] { padding: 0; accent-color: var(--brand); border: 0; min-height: 24px; }
+.toggle-control {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 28px; font-size: 12px; color: var(--text-2); cursor: pointer;
+}
+.rf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.weak-control { margin-top: 6px; }
+.heat-legend { padding: 6px 0 8px; }
+.heat-scale { display: grid; grid-template-columns: repeat(6, 1fr); height: 10px; border-radius: 4px; overflow: hidden; }
+.heat-ticks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 0 8.333%; }
+.heat-ticks span { color: var(--text-3); padding-top: 4px; text-align: center; font: 11px var(--mono); }
+.rf-summary, .reading { font-size: 12px; line-height: 1.55; white-space: pre-line; }
+.rf-summary { min-height: 20px; padding: 4px 0 8px; color: var(--text-2); }
+.rf-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+.reading {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-2); padding: 9px 10px; overflow-wrap: anywhere;
+}
+.reading strong { color: var(--text); }
+.reading p { margin-top: 3px; color: var(--text-2); }
 .radio-row {
-  display:flex; text-align:left; white-space:normal; justify-content:space-between; gap:5px;
-  width:100%; min-width:0; padding:5px 4px; font-size:12px; border-bottom:1px solid #edf2f2;
+  display: flex; text-align: left; white-space: normal; justify-content: space-between;
+  align-items: center; gap: 8px; width: 100%; min-width: 0;
+  padding: 6px 8px; font-size: 12px; border-radius: var(--radius);
+  border-bottom: 1px solid var(--border);
 }
-.radio-row .object-name { overflow-wrap:anywhere; }
-.radio-row small { white-space:normal; text-align:right; color:var(--muted); flex-shrink:0; max-width:56%; }
-#export-rf-profile { margin-top:6px; min-height:30px; padding:3px 7px; font-size:12px; }
-#wall-details { margin-top:3px; padding:4px 0; color:var(--muted); font-size:12px; }
-#wall-details summary { cursor:pointer; padding:4px 2px; }
-.editor-dialog { width:min(595px,calc(100% - 24px)); }
-.dialog-grid { margin:10px 0; gap:9px 12px; }
-.source-input { grid-column:1 / -1; }
-.reference-links a, #radio-sources a { display:inline-block; margin:4px 12px 0 0; }
-.reference-links a, #radio-sources a, #wall-loss-summary a { color:var(--accent); }
-#import-preview { max-height:55dvh; overflow:auto; margin:8px 0 12px; font-size:13px; }
-#import-preview section { margin:7px 0; }
-#import-preview ul { padding-inline-start:20px; margin:4px 0; }
-.import-warning { color:#874027; overflow-wrap:anywhere; }
-#wall-loss-summary, #radio-summary, #model-error { min-height:1.5em; }
-@media (max-width: 930px) {
-  .workspace { grid-template-columns:minmax(0,1fr); height:auto; }
-  .drawing { grid-template-rows:auto clamp(405px,66svh,640px) auto; }
-  .panel { overflow:visible; }
+.radio-row:last-child { border-bottom: 0; }
+.radio-row .object-name { overflow-wrap: anywhere; font-weight: 500; color: var(--text); }
+.radio-row small { white-space: normal; text-align: right; color: var(--text-3); flex-shrink: 0; max-width: 56%; }
+#export-rf-profile { margin-top: 8px; width: 100%; min-height: 30px; font-size: 12px; }
+.rf-wall-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.rf-subfold, .risk-compact {
+  border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; font-size: 12px;
 }
-@media (max-width: 530px) {
-  .workspace .drawing { grid-template-rows:auto clamp(365px,calc(78vw + 95px),505px) auto; }
-  .toolbar { gap:3px 4px; }
-  .toolbar .mode-group { max-width:100%; flex-wrap:wrap; }
-  .toolbar button,.toolbar summary { padding-inline:5px; }
-  .editor-dialog { padding-inline:13px; }
+.rf-subfold summary, .risk-compact summary, .plan-band-extra summary {
+  cursor: pointer; font-weight: 600; color: var(--text-2); padding: 3px 0;
+}
+.risk-compact .panel-intro { margin: 6px 0; }
+#risk-body { margin-top: 6px; }
+.risk-key { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; vertical-align: -1px; }
+.risk-key[data-kind="cochannel"] { background: #d65e16; }
+.risk-key[data-kind="overlap"] { background: #8245b6; }
+.risk-key[data-kind="both"] { background: #b02754; }
+.risk-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: var(--text-2); margin: 6px 0; }
+.risk-threshold-row { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 12px; color: var(--text-2); }
+.risk-threshold-row input {
+  width: 4.5rem; min-height: 28px; padding: 3px 6px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+}
+.risk-trial-tag {
+  border: 1px solid var(--warning-border); border-radius: var(--radius);
+  color: var(--warning-text); background: var(--warning-soft);
+  padding: 7px 9px; margin: 8px 0; font-size: 12px; white-space: pre-line; overflow-wrap: anywhere;
+}
+.risk-channel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; padding: 6px 0; }
+.risk-channel-grid.radio-channel-full { grid-column: 1 / -1; }
+.risk-channel-grid input, .risk-channel-grid select { width: 100%; min-width: 0; }
+.risk-channel-caption { grid-column: 1 / -1; margin: 0; font-size: 11px; color: var(--text-3); }
+.risk-entry { border: 1px solid var(--border); margin: 8px 0; padding: 8px 10px; border-radius: var(--radius); min-width: 0; }
+.risk-entry legend { padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.risk-entry .risk-channel-grid { margin: 4px 0; }
+.risk-entry button { margin-top: 6px; }
+.risk-pair { margin: 5px 0; overflow-wrap: anywhere; font-size: 12px; color: var(--text); }
+.risk-reading-list { margin: 6px 0; padding-left: 17px; overflow-wrap: anywhere; }
+.risk-source-button { text-align: left; }
+.risk-source-button small { white-space: normal; }
+.plan-band-field { margin: 4px 0 6px; }
+.plan-band-extra { margin: 6px 0; }
+#plan-pools-form .field { margin: 6px 0; }
+#plan-pools-form button[type="submit"] { margin-top: 6px; }
+#plan-alert-current { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; }
+#plan-alert-current h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.pair-coverage-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 4px 8px; margin: 8px 0; padding: 8px 10px;
+  background: var(--brand-soft); border: 1px solid #bfdbfe; border-radius: var(--radius); font-size: 12px;
+}
+.pair-coverage-card strong { display: flex; align-items: center; gap: 6px; color: var(--brand-text); }
+.pair-coverage-card strong::before { content: ""; width: 12px; border-top: 2px solid var(--brand); }
+.pair-coverage-card p { grid-column: 1 / -1; margin: 0; line-height: 1.45; overflow-wrap: anywhere; color: var(--text-2); }
+.pair-coverage-card button, .pair-coverage-row { min-height: 26px; height: 26px; font-size: 11px; padding: 0 8px; }
+.pair-coverage-row { margin-top: 4px; }
+.pair-coverage-row[aria-pressed="true"] { background: var(--brand-soft); border-color: #93b4fd; color: var(--brand-text); }
+
+/* Standardized 3-Part Modal Dialogs */
+dialog:not(.flyout) {
+  width: min(560px, calc(100% - 24px));
+  padding: 0; border: 0; border-radius: var(--radius-lg);
+  color: var(--text); background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+dialog:not(.flyout)::backdrop { background: rgba(15, 23, 42, .42); }
+dialog:not(.flyout) > form,
+dialog.photo-view,
+dialog#import-review,
+dialog#help {
+  display: flex; flex-direction: column; max-height: calc(100dvh - 32px);
+}
+dialog.photo-view:not([open]),
+dialog#import-review:not([open]),
+dialog#help:not([open]) { display: none; }
+.editor-dialog { width: min(600px, calc(100% - 24px)); }
+.photo-view { width: min(980px, calc(100% - 24px)); }
+.photo-view h2 { overflow-wrap: anywhere; min-width: 0; }
+.photo-view img {
+  display: block; width: auto; height: auto; max-width: 100%;
+  max-height: calc(100dvh - 110px); margin: 0 auto; padding: 12px; object-fit: contain;
+}
+.dialog-head, .risk-dialog header {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 13px 16px; border-bottom: 1px solid var(--border); flex: none;
+}
+dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
+.dialog-body, .rf-dialog-body, .bulk-body {
+  padding: 14px 16px; overflow: auto; flex: 1; min-height: 0;
+}
+.dialog-grid { margin: 0 0 10px; gap: 10px 12px; }
+.source-input { grid-column: 1 / -1; }
+.reference-links a, #radio-sources a, #wall-loss-summary a { color: var(--brand-text); }
+.reference-links a, #radio-sources a { display: inline-block; margin: 4px 12px 0 0; font-size: 12px; }
+#import-preview { padding: 14px 16px; max-height: 55dvh; overflow: auto; font-size: 13px; }
+#import-preview section { margin: 8px 0; }
+#import-preview ul { padding-inline-start: 20px; margin: 4px 0; }
+.import-warning { color: var(--warning-text); overflow-wrap: anywhere; }
+#wall-loss-summary, #radio-summary, #model-error { min-height: 1.3em; }
+.form-actions, .dialog-foot, .bulk-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
+  padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface-2); flex: none;
+}
+.photo-form-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 4px; margin-top: 8px; border-top: 1px solid var(--border); }
+.form-actions .danger-push, #delete-component, #delete-wall, #bulk-delete { margin-right: auto; }
+
+/* Bulk Dialog specifics */
+#bulk-dialog { width: min(600px, calc(100% - 20px)); }
+#bulk-targets { color: var(--text-2); font-size: 12px; padding: 8px 16px 4px; }
+.bulk-fields {
+  border: 1px solid var(--border); min-width: 0; border-radius: var(--radius);
+  margin: 10px 0 4px; padding: 8px 12px 12px;
+}
+.bulk-fields legend { font-size: 12px; font-weight: 600; color: var(--text-2); padding: 0 4px; }
+.bulk-grid { gap: 8px 12px; margin: 4px 0 6px; }
+.bulk-band { border-top: 1px solid var(--border); padding: 4px 0; }
+.bulk-band summary { cursor: pointer; font-size: 13px; font-weight: 500; padding: 6px 0; }
+#bulk-preset-fields { background: var(--surface-2); border: 1px solid var(--border); padding: 8px 10px; margin: 6px 0 10px; border-radius: var(--radius); }
+#bulk-note-set { margin-top: 8px; }
+#bulk-error { width: 100%; color: var(--danger); margin: 0 0 4px; }
+#bulk-error:empty { display: none; }
+#bulk-delete-dialog { width: min(420px, calc(100% - 20px)); }
+#bulk-delete-description { margin: 0 0 6px; line-height: 1.55; overflow-wrap: anywhere; color: var(--text-2); }
+#bulk-delete-confirm { background: var(--danger); color: #fff; border-color: var(--danger); }
+#bulk-delete-confirm:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
+
+/* Help Dialog */
+#help dl { margin: 0; padding: 14px 16px; overflow: auto; }
+#help dt { font-weight: 600; color: var(--text); margin-top: 12px; font-size: 13px; }
+#help dt:first-child { margin-top: 0; }
+#help dd { margin: 3px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.55; }
+#help code { font-family: var(--mono); font-size: 11px; background: var(--surface-2); border: 1px solid var(--border); padding: 1px 4px; border-radius: 4px; }
+
+/* Toast */
+#toast {
+  position: fixed; z-index: 30; bottom: 20px; left: 50%; transform: translateX(-50%);
+  max-width: min(480px, calc(100vw - 24px)); padding: 8px 16px; border-radius: 999px;
+  background: #1d2129; color: #fff; font-size: 13px;
+  box-shadow: 0 6px 20px rgba(16, 24, 40, .2); text-align: center;
 }
 
-    .ap-preset { margin: 8px 0 10px; padding: 10px; border: 1px solid var(--line, #d9e2eb); border-radius: 8px; background: #f6f9fc; }
-    .preset-fields { display: grid; gap: 8px; }
-    .preset-fields label { display: grid; gap: 4px; min-width: 0; }
-    .preset-fields select { min-width: 0; max-width: 100%; }
-    .preset-details { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; margin-top: 8px; font-size: .77rem; color: #49566a; }
-    .preset-details a { white-space: nowrap; color: #185791; }
-    #preset-custom { margin-top: 8px; }
-    .bulk-toolbar { display:grid; grid-template-columns: auto auto; gap:7px; margin:9px 0 11px; justify-content:start; }
-    #bulk-count { grid-column:1/-1; min-height:1.4em; font-size:12px; color:var(--muted); }
-    .object-group { margin-top:9px; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
-    .object-group-heading { display:flex; gap:8px; justify-content:space-between; align-items:center; padding:5px 8px; background:#f2f6f7; }
-    .panel .object-group-heading h3 { margin:0; }
-    .object-group-count { color:var(--muted); font:12px var(--mono); font-weight:500; }
-    .object-select-all, .object-check { display:flex; align-items:center; justify-content:center; gap:6px; min-width:34px; min-height:31px; cursor:pointer; }
-    .object-select-all { font-size:12px; }
-    .object-choice { display:grid; grid-template-columns:37px minmax(0,1fr); gap:2px; align-items:stretch; padding:1px 3px 1px 0; }
-    .object-choice + .object-choice { border-top:1px solid #edf2f3; }
-    .object-choice .object-row { margin:0; min-width:0; }
-    .object-choice .object-extra { max-width:47%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .object-group-empty { color:var(--muted); font-size:12px; margin:7px 9px; }
-    #bulk-dialog { width:min(590px,calc(100% - 20px)); overflow:hidden; }
-    #bulk-form { display:flex; flex-direction:column; gap:8px; max-height:calc(100dvh - 56px); }
-    #bulk-targets { color:var(--muted); font-size:13px; margin:0; }
-    .bulk-body { overflow:auto; padding-right:5px; }
-    .bulk-fields { border:1px solid var(--line); min-width:0; border-radius:8px; margin:10px 0 4px; padding:7px 10px 10px; }
-    .bulk-fields legend { font-size:13px; font-weight:650; padding:0 4px; }
-    .bulk-grid { gap:8px 11px; margin:4px 0 7px; }
-    .bulk-band { border-top:1px solid var(--line); padding:4px 0; }
-    .bulk-band summary { cursor:pointer; font-size:13px; padding:5px 0; }
-    #bulk-preset-fields { background:#f4f9f8; padding:5px 8px; margin:5px 0 9px; border-radius:6px; }
-    #bulk-note-set { margin-top:7px; }
-    .bulk-footer { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 10px;
-      align-items:center; border-top:1px solid var(--line); padding-top:9px; }
-    #bulk-error { grid-column:1/-1; color:#a22525; margin:0; }
-    #bulk-error:empty { display:none; }
-    #bulk-delete { justify-self:start; }
-    #bulk-delete-dialog { width:min(410px,calc(100% - 20px)); }
-    #bulk-delete-description { margin:10px 0 4px; line-height:1.5; overflow-wrap:anywhere; }
-    #bulk-delete-dialog .form-actions { justify-content:flex-end; margin-top:14px; }
-    #bulk-delete-confirm { background:#9b302a; color:white; border-color:#9b302a; }
-    #bulk-delete-confirm:hover { background:#7f211d; border-color:#7f211d; }
-    @media(max-width:520px) { .bulk-grid { grid-template-columns:1fr 1fr; } }
-    #inspector {
-      --card-gap:12px;
-      position:absolute;
-      z-index:6;
-      top:48px;
-      right:var(--card-gap);
-      width:min(318px,calc(100% - 2 * var(--card-gap)));
-      max-height:calc(100% - 96px);
-      display:flex;
-      flex-direction:column;
-      overflow:hidden;
-      margin:0;
-      padding:12px 14px 14px;
-      border:0;
-      border-radius:14px;
-      background:#fff;
-      box-shadow:0 9px 32px #10273840;
-    }
-    #inspector[data-side="left"] { left:var(--card-gap); right:auto; }
-    #inspector .selection-card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px; flex-shrink:0; }
-    #inspector .selection-card-head h2 { font-size:16px; margin:0; }
-    .selection-card-body { min-height:0; padding:0 2px 5px; overflow:auto; overscroll-behavior:contain; }
-    #inspector .selection-card-actions { flex-shrink:0; margin-top:6px; }
-    #bulk-edit:enabled { background:var(--accent); border-color:var(--accent); color:#fff; }
-    #bulk-edit:enabled:hover { background:#064943; }
-    #canvas[data-bulk-selection][data-mode="select"] #map [data-object] { cursor:pointer; }
-    #close-inspector { min-height:34px; padding:4px 10px; }
-    .object-choice[data-selection] { background:#ede8fc; }
-    .object-choice[data-selection] .object-row {
-      color:#351d77;
-      background:#e7dfff;
-      box-shadow:inset 0 0 0 2px #6940bc;
-    }
-    .object-choice[data-selection] .object-name { font-weight:700; }
-    .object-choice[data-selection] .object-row .icon,
-    .object-choice[data-selection] .object-extra { color:#4b2992; }
-    .object-choice[data-selection="bulk"] .object-check input,
-    .object-select-all input { accent-color:#6035b4; }
-    .object-choice .object-row:focus-visible { outline-offset:-2px; }
-    #bulk-count[data-active] { font-weight:700; color:#4b2992; }
-    @media(max-width:875px) {
-      #inspector, #inspector[data-side="left"] {
-        position:fixed;
-        top:auto;
-        left:auto;
-        right:var(--card-gap);
-        bottom:max(var(--card-gap),env(safe-area-inset-bottom));
-        width:min(450px,calc(100% - 2 * var(--card-gap)));
-        max-height:min(52dvh,420px);
-      }
-      #close-inspector { min-height:40px; }
-      body:has(#inspector:not([hidden])) #toast { bottom:calc(min(52dvh,420px) + max(22px,env(safe-area-inset-bottom) + 10px)); }
-    }
-  .risk-panel { border:1px solid var(--line,#d8e2e7); border-radius:10px; padding:11px; margin:12px 0 10px; }
-  .risk-panel .section-title { margin:0; }
-  #risk-body { margin-top:7px; }
-  #scale-calibrate.scale-pending { color:#8f5d14; background:#fff3da; }
-  .plan-settings { border:1px solid var(--line,#d8e2e7); border-radius:10px; padding:7px 11px; margin:0 0 10px; }
-  .risk-panel .section-title h3 { font-size:14px; margin:0; }
-  .risk-panel .rf-summary { min-height:0; }
-  .risk-panel .rf-actions { flex-wrap:wrap; }
-  .risk-key { display:inline-block; width:9px; height:9px; margin-right:4px; border-radius:2px; vertical-align:0; }
-  .risk-key[data-kind="cochannel"] { background:#d65e16; }
-  .risk-key[data-kind="overlap"] { background:#8245b6; }
-  .risk-key[data-kind="both"] { background:#b02754; }
-  .risk-legend { display:flex; flex-wrap:wrap; gap:5px 10px; font-size:11px; }
-  .risk-compact { border-top:1px solid var(--line,#d8e2e7); margin-top:8px; padding-top:7px; font-size:12px; }
-  .risk-compact summary { cursor:pointer; font-weight:650; padding:3px 0; }
-  .risk-compact .panel-intro { margin:6px 0; }
-  .risk-threshold-row { display:flex; align-items:center; gap:6px; margin:6px 0; }
-  .risk-threshold-row input { width:4.5rem; }
-  .risk-trial-tag { border-left:3px solid #de922f; color:#6c4409; background:#fff6e3; padding:5px 7px; margin:7px 0; font-size:12px; white-space:pre-line; overflow-wrap:anywhere; }
-  .risk-channel-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px 8px; padding:6px 0; }
-  .risk-channel-grid.radio-channel-full { grid-column:1/-1; }
-  .risk-channel-grid input,.risk-channel-grid select { width:100%; min-width:0; }
-  .risk-channel-caption { grid-column:1/-1; margin:0; font-size:11px; color:#52636a; }
-  .risk-dialog .rf-dialog-body { max-height:min(66vh,670px); overflow:auto; }
-  .risk-dialog textarea { width:100%; }
-  .risk-entry { border:1px solid var(--line,#d8e2e7); margin:7px 0; padding:7px 8px; border-radius:7px; min-width:0; }
-  .risk-entry legend { padding:0 4px; font-size:12px; font-weight:650; }
-  .risk-entry .risk-channel-grid { margin:4px 0; }
-  .risk-entry button { margin-top:5px; }
-  .risk-pair { margin:5px 0; overflow-wrap:anywhere; }
-  .risk-reading-list { margin:4px 0; padding-left:17px; overflow-wrap:anywhere; }
-  .risk-source-button { text-align:left; }
-  .risk-source-button small { white-space:normal; }
-  @media (max-width:480px) { .risk-channel-grid { gap:4px; } .risk-channel-grid label { font-size:11px; } }
-  .plan-alert { display:flex; align-items:center; justify-content:space-between; gap:7px; padding:5px 9px;
-    background:#fff2e2; border-top:1px solid #e9c399; border-bottom:1px solid #e9c399; color:#672f13; font-size:12px; }
-  .plan-alert span { min-width:0; overflow-wrap:anywhere; }
-  .plan-alert button { flex:none; min-height:27px; padding:2px 6px; }
-  .plan-band-field { margin:6px 0; }
-  .plan-band-extra { margin:5px 0; }
-  .plan-band-extra summary { font-weight:500; }
-  #plan-alert-current { border-top:1px solid var(--line,#d8e2e7); margin-top:7px; padding-top:5px; }
-  #plan-alert-current h4 { margin:0; font-size:12px; }
-  .pair-coverage-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
-    gap:4px 8px; margin:7px 0; padding:7px 8px; background:#f1f8f6;
-    border:1px solid #b0d0c9; border-radius:6px; font-size:12px; }
-  .pair-coverage-card strong { display:flex; align-items:center; gap:6px; color:#135c54; }
-  .pair-coverage-card strong::before { content:""; width:13px; border-top:2px solid #168779; }
-  .pair-coverage-card p { grid-column:1/-1; margin:0; line-height:1.45; overflow-wrap:anywhere; }
-  .pair-coverage-card button, .pair-coverage-row { min-height:26px; font-size:11px; padding:2px 6px; }
-  .pair-coverage-row { margin-top:3px; }
-  .pair-coverage-row[aria-pressed="true"] { background:#e1f3ef; border-color:#399c8a; }
-  #canvas:is([data-mode="select"],[data-mode="ap"]):not([data-space="true"]) .plan-alert-hit {
-    pointer-events:stroke; cursor:pointer; }
-  #canvas:is([data-mode="select"],[data-mode="ap"]):not([data-space="true"]) [data-pair-coverage] circle {
-    pointer-events:all; cursor:pointer; }
-  [data-pair-coverage]:focus-visible circle, [data-pair-coverage][aria-pressed="true"] circle {
-    stroke:#fff; stroke-width:2.1; }
-  #plan-pools-form .field { margin:5px 0; }
+/* Responsive Breakpoints */
+@media (max-width: 1279px) {
+  .workspace { grid-template-columns: 56px minmax(0, 1fr) 280px; }
+}
+@media (max-width: 929px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    height: auto;
+  }
+  .tool-rail {
+    flex-direction: row; justify-content: flex-start;
+    padding: 4px 8px; border-right: 0; border-bottom: 1px solid var(--border);
+    overflow-x: auto; overflow-y: hidden;
+  }
+  .rail-group { flex-direction: row; width: auto; }
+  .rail-sep { width: 1px; height: 24px; margin: 0 6px; }
+  .rail-btn { width: auto; height: 34px; min-height: 34px; flex-direction: row; padding: 0 8px; gap: 5px; font-size: 12px; }
+  .rail-btn .icon { width: 15px; height: 15px; }
+  .drawing { grid-template-rows: auto clamp(400px, 64svh, 620px) 28px; }
+  .sidebar { border-left: 0; border-top: 1px solid var(--border); grid-template-rows: 38px auto; }
+  .panel { overflow: visible; }
+  #inspector, #inspector[data-side="left"] {
+    position: fixed; top: auto; left: auto; right: var(--card-gap);
+    bottom: max(var(--card-gap), env(safe-area-inset-bottom));
+    width: min(440px, calc(100% - 2 * var(--card-gap)));
+    max-height: min(52dvh, 420px);
+  }
+  body:has(#inspector:not([hidden])) #toast {
+    bottom: calc(min(52dvh, 420px) + max(22px, env(safe-area-inset-bottom) + 10px));
+  }
+}
+@media (max-width: 640px) {
+  .context-bar { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+  .context-left { flex: 1 1 100%; flex-wrap: wrap; gap: 6px; }
+  .context-right { width: 100%; justify-content: space-between; }
+  .map-key { max-width: 100%; }
+  .bulk-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 530px) {
+  .rail-btn { width: 34px; height: 34px; padding: 0; }
+  .rail-btn span { display: none; }
+  .context-left { gap: 5px; }
+  .scale-badge { padding: 0 7px; font-size: 11px; }
+  .segmented button { padding: 0 7px; font-size: 11px; }
+  .drawing { grid-template-rows: auto clamp(340px, calc(78vw + 80px), 480px) auto; }
+  .status-bar { font-size: 11px; padding: 5px 8px; }
+  .risk-channel-grid { gap: 4px; }
+  .risk-channel-grid label { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
   </style>
   <style id="map-styles">
-.paper { fill: #fff; }
-#map text, .exported-map text { font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif; }
+.paper { fill: #ffffff; stroke: #e5e7eb; stroke-width: 1; }
+#map text, .exported-map text {
+  font-family: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+}
+/* Legacy vector floor fallback styles (aligned to CAD monochrome) */
 .glazing, .partition, .furniture, .doors, .shaft, .crop-line {
   fill: none; stroke-linecap: round; stroke-linejoin: round;
 }
-.glazing { stroke: #687e88; stroke-width: 1.2; }
-.partition { stroke: #384f58; stroke-width: 1.65; }
-.furniture { stroke: #7a9199; stroke-width: .74; }
-.shaft { stroke: #607681; stroke-width: 1.08; }
-.doors { stroke: #6a8189; stroke-width: 1; }
-.crop-line { stroke: #8a9da3; stroke-width: .8; stroke-dasharray: 3 3; }
-.structure { fill: #243d46; }
-.entries { fill: #176b61; }
+.glazing { stroke: #3d8bd9; stroke-width: 1.1; }
+.partition { stroke: #1f2933; stroke-width: 1.6; }
+.furniture { stroke: #8a94a3; stroke-width: .7; }
+.shaft { stroke: #52606d; stroke-width: 1; }
+.doors { stroke: #52606d; stroke-width: .9; }
+.crop-line { stroke: #9aa5b1; stroke-width: .8; stroke-dasharray: 3 3; }
+.structure { fill: #1f2933; }
+.entries { fill: #2463eb; }
 .room-label, .entry-label, .small-label, .shaft-label {
-  text-anchor: middle; stroke: none; fill: #1e3a42; font-size: 9px; font-weight: 620;
+  text-anchor: middle; stroke: none; fill: #1d2129; font-size: 9px; font-weight: 600;
 }
-.room-label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; }
-.entry-label { fill: #075b51; font-size: 8px; }
-.small-label { fill: #587079; font-size: 7px; }
-.shaft-label { fill: #435f69; font-size: 7px; }
-.axes { fill: none; stroke: #869ba1; stroke-width: .65; }
-.axes circle { fill: #fff; }
-.axes .axis-guide { stroke: #76939b; stroke-width: .55; stroke-dasharray: 5 5; opacity: .44; }
+.room-label { paint-order: stroke; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: round; }
+.entry-label { fill: #1d4ed8; font-size: 8px; }
+.small-label { fill: #616e7c; font-size: 7px; }
+.shaft-label { fill: #52606d; font-size: 7px; }
+.axes { fill: none; stroke: #9aa5b1; stroke-width: .6; }
+.axes circle { fill: #ffffff; }
+.axes .axis-guide { stroke: #9aa5b1; stroke-width: .5; stroke-dasharray: 5 5; opacity: .5; }
 .axis-label, .dimension, .sheet-note {
-  text-anchor: middle; stroke: none; fill: #4f666d; font-size: 7.7px;
+  text-anchor: middle; stroke: none; fill: #52606d; font-size: 7.5px;
 }
 .dimension { font-weight: 600; }
-.sheet-note { text-anchor: end; font-size: 7.4px; }
-.scale-heavy { stroke: #587079; stroke-width: 2.4; }
-.active-room { fill: #26a38722; stroke: #16806a; stroke-width: 1.2; stroke-dasharray: 4 2; }
+.sheet-note { text-anchor: end; font-size: 7.2px; }
+.scale-heavy { stroke: #52606d; stroke-width: 2.2; }
+.active-room { fill: rgba(36, 99, 235, 0.12); stroke: #2463eb; stroke-width: 1.25; stroke-dasharray: 4 2; }
+
+/* CAD Component Labels & Review Overlay */
+.cad-label {
+  font-weight: 600; fill: #475569;
+  text-anchor: middle; dominant-baseline: central;
+  pointer-events: none;
+  paint-order: stroke; stroke: #ffffff; stroke-width: 2.2; stroke-linejoin: round;
+}
+.cad-review-outline {
+  fill: none; stroke: #d97706; stroke-width: 1.3; stroke-dasharray: 3.5 2.5; pointer-events: none;
+}
+.cad-review-wall {
+  fill: none; stroke: #d97706; stroke-width: 2.2; stroke-dasharray: 4 2.5; stroke-linecap: butt; pointer-events: none;
+}
+
+/* Heatmap-safe Planning Objects: Wires (Magenta #DB2777), APs (Brand Blue #2463EB + Double Halo), Photos (Graphite #1F2933) */
 .wire, .wire-halo, .wire-hit, .wire-draft {
   fill: none; stroke-linecap: round; stroke-linejoin: round;
 }
-.wire { stroke: #2368b1; stroke-width: 2.15; }
-.wire-halo { stroke: #fff; stroke-width: 4.2; opacity: .9; }
-.wire-highlight .wire { stroke: #12497e; stroke-width: 3.1; }
+.wire { stroke: #db2777; stroke-width: 2.1; }
+.wire-halo { stroke: #ffffff; stroke-width: 4.4; opacity: .94; }
 .wire-hit { stroke: transparent; stroke-width: 11; pointer-events: stroke; }
-.wire-draft { stroke: #2368b1; stroke-dasharray: 4 3; stroke-width: 2; }
+.wire-draft { stroke: #db2777; stroke-dasharray: 4 3; stroke-width: 1.9; }
 .wire-label, .ap-label {
-  stroke: white; stroke-width: 2.4; paint-order: stroke; stroke-linejoin: round;
-  fill: #144f89; font-size: 8px; font-weight: 700; pointer-events: none;
+  stroke: #ffffff; stroke-width: 2.8; paint-order: stroke; stroke-linejoin: round;
+  font-size: 8px; font-weight: 700; pointer-events: none;
 }
-.ap-label { fill: #06564a; }
-.ap-dot { fill: #087a68; stroke: white; stroke-width: 1.35; }
-.ap-ring { fill: #fff; stroke: #087a68; stroke-width: 1; }
-.ap-mark { stroke: #fff; stroke-width: .95; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wire-label { fill: #9d174d; }
+.ap-label { fill: #1d4ed8; }
+.ap-halo { fill: #ffffff; stroke: #0f172a; stroke-width: .7; }
+.ap-dot { fill: #2463eb; stroke: none; }
+.ap-ring { fill: none; stroke: #2463eb; stroke-width: 1.75; }
+.ap-mark { stroke: #ffffff; stroke-width: .95; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ap-hit { fill: transparent; }
-.vertex { fill: #fff; stroke: #19578e; stroke-width: 1.3; }
-.vertex.active { fill: #9ed3ff; }
-.draft-point { fill: #fff; stroke: #2368b1; stroke-width: 1.3; }
+.vertex { fill: #ffffff; stroke: #2463eb; stroke-width: 1.4; }
+.vertex.active { fill: #eaf1ff; stroke: #1d4ed8; }
+.draft-point { fill: #ffffff; stroke: #db2777; stroke-width: 1.4; }
 
-.photo-pin { fill:#9a5910; stroke:#fff; stroke-width:1.25px; }
-.photo-pin.active { fill:#ad5d0c; stroke-width:2px; }
-.photo-icon { fill:none; stroke:#fff; stroke-width:.75; stroke-linejoin:round; }
-.photo-map-name { font-weight:650; font-size:8px; fill:#884807; paint-order:stroke; stroke:#fff; stroke-width:2px; pointer-events:none; }
-.wall-hit { stroke:transparent; stroke-width:11; pointer-events:stroke; }
-.model-wall { fill:none; stroke:#ab5615; stroke-width:2.3; stroke-linecap:round; stroke-dasharray:4 2; pointer-events:none; }
-.model-wall.open { stroke:#198477; stroke-dasharray:2 3; }
-.model-wall.confirmed { stroke-dasharray:none; }
-.model-wall.active { stroke-width:3.4; }
-.model-first { fill:white; stroke:#ab5615; stroke-width:1.7; }
-.sample-dot { fill:#fff; stroke:#31427b; stroke-width:1.5; }
-.sample-cross { fill:none; stroke:#31427b; stroke-width:.8; }
-.rf-export-title { fill:#243d46; font-size:7.2px; font-weight:700; }
-.rf-export-label { fill:#384f58; font-size:6.7px; }
+.photo-pin { fill: #1f2933; stroke: #ffffff; stroke-width: 1.35px; }
+.photo-pin.active { fill: #2463eb; stroke: #ffffff; stroke-width: 1.8px; }
+.photo-icon { fill: none; stroke: #ffffff; stroke-width: .8; stroke-linejoin: round; }
+.photo-map-name { font-weight: 650; font-size: 8px; fill: #1f2933; paint-order: stroke; stroke: #ffffff; stroke-width: 2.4px; pointer-events: none; }
 
-    .wire-highlight .wire { stroke:#582dab; stroke-width:3.6; }
-    .wire-highlight .wire-halo { stroke:#fff; opacity:1; stroke-width:6.4; }
-    .wire-highlight .wire-label, .ap-highlight .ap-label { fill:#35166e; font-weight:750; stroke:#fff; stroke-width:3.2; }
-    .ap-highlight .ap-ring { fill:#fff; stroke:#6035b4; stroke-width:2; }
-    .ap-highlight .ap-dot { fill:#6035b4; }
-    .ap-highlight .ap-hit { r:12; }
-  .risk-map-source { cursor:pointer; }
-  .risk-map-source .risk-marker { stroke:white; stroke-width:1.2; fill:#15647c; }
-  .risk-map-source.neighbor .risk-marker { fill:#5e4a86; }
-  .risk-map-source.warn .risk-marker { fill:#b13d28; }
-  .risk-map-source.pending .risk-marker { fill:#7c6b3c; }
-  .risk-map-source:hover .risk-marker,.risk-map-source:focus .risk-marker { stroke:#fff4a5; stroke-width:2.5; }
-  .risk-map-source text { fill:white; font-size:5.5px; font-weight:800; dominant-baseline:central; text-anchor:middle; pointer-events:none; }
-  .risk-probe-mark { stroke:#52203d; stroke-width:1.4; fill:#fff5d4; }
-  .plan-alert-map .plan-alert-line { stroke:#a45713; stroke-width:2; stroke-dasharray:3 2; paint-order:stroke; }
-  .plan-alert-map:is(.overlap,.cochannel) .plan-alert-line { stroke:#8b2539; }
-  .plan-alert-map circle { fill:#9c5119; stroke:#fff4db; stroke-width:1.2; }
-  .plan-alert-map:is(.overlap,.cochannel) circle { fill:#96293d; }
-  .plan-alert-map text { fill:white; text-anchor:middle; dominant-baseline:central; font-size:7.5px; font-weight:800; }
+.wall-hit { stroke: transparent; stroke-width: 11; pointer-events: stroke; }
+.model-wall { fill: none; stroke: #d97706; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 4 2; pointer-events: none; }
+.model-wall.open { stroke: #059669; stroke-dasharray: 2 3; }
+.model-wall.confirmed { stroke-dasharray: none; }
+.model-wall.active { stroke-width: 3.3; }
+.model-first { fill: #ffffff; stroke: #d97706; stroke-width: 1.7; }
+.rf-derived-obstacle { fill: none; stroke: #c2410c; stroke-width: 1.9; stroke-dasharray: 5 2; pointer-events: none; }
+.sample-dot { fill: #ffffff; stroke: #1d4ed8; stroke-width: 1.5; }
+.sample-cross { fill: none; stroke: #1d4ed8; stroke-width: .85; }
+.rf-export-title { fill: #1d2129; font-size: 7.2px; font-weight: 700; }
+.rf-export-label { fill: #4e5969; font-size: 6.7px; }
+
+/* Selection highlight (unified Tech Blue) */
+.wire-highlight .wire { stroke: #2463eb; stroke-width: 3.2; }
+.wire-highlight .wire-halo { stroke: #ffffff; opacity: 1; stroke-width: 6; }
+.wire-highlight .wire-label, .ap-highlight .ap-label { fill: #1d4ed8; font-weight: 750; stroke: #ffffff; stroke-width: 3.2; }
+.ap-highlight .ap-ring { fill: none; stroke: #2463eb; stroke-width: 2; }
+.ap-highlight .ap-dot { fill: #1d4ed8; }
+.ap-highlight .ap-hit { r: 12; }
+
+.risk-map-source { cursor: pointer; }
+.risk-map-source .risk-marker { stroke: #ffffff; stroke-width: 1.2; fill: #1d4ed8; }
+.risk-map-source.neighbor .risk-marker { fill: #5e4a86; }
+.risk-map-source.warn .risk-marker { fill: #c53030; }
+.risk-map-source.pending .risk-marker { fill: #9a4d06; }
+.risk-map-source:hover .risk-marker, .risk-map-source:focus .risk-marker { stroke: #fef08a; stroke-width: 2.4; }
+.risk-map-source text { fill: #ffffff; font-size: 5.5px; font-weight: 800; dominant-baseline: central; text-anchor: middle; pointer-events: none; }
+.risk-probe-mark { stroke: #52203d; stroke-width: 1.4; fill: #fff5d4; }
+.plan-alert-map .plan-alert-line { stroke: #d97706; stroke-width: 2; stroke-dasharray: 3 2; paint-order: stroke; }
+.plan-alert-map:is(.overlap,.cochannel) .plan-alert-line { stroke: #be123c; }
+.plan-alert-map circle { fill: #b45309; stroke: #fffbeb; stroke-width: 1.2; }
+.plan-alert-map:is(.overlap,.cochannel) circle { fill: #be123c; }
+.plan-alert-map text { fill: #ffffff; text-anchor: middle; dominant-baseline: central; font-size: 7.5px; font-weight: 800; }
   </style>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="ic-select" viewBox="0 0 24 24"><path d="m6 3 13 11-7 1-3 6-3-18Z"/></symbol>
-    <symbol id="ic-hand" viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-3-4a1.5 1.5 0 0 1 2-2Z"/></symbol>
-    <symbol id="ic-wifi" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4 4 0 0 1 6 0"/><circle cx="12" cy="18" r="0.8" fill="currentColor"/></symbol>
-    <symbol id="ic-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 17 5-4 3 2 4-5 4 4"/></symbol>
-    <symbol id="ic-heat" viewBox="0 0 24 24"><path d="M4 19V12m5 7V9m5 10V6m5 13V3"/></symbol>
+    <symbol id="ic-select" viewBox="0 0 24 24"><path d="m6 3 13 10.5-6.8 1.2-3 6.3L6 3Z"/></symbol>
+    <symbol id="ic-hand" viewBox="0 0 24 24"><path d="M8 13V6a1.4 1.4 0 0 1 2.8 0v5-7a1.4 1.4 0 0 1 2.8 0v7-5a1.4 1.4 0 0 1 2.8 0v7-3a1.4 1.4 0 0 1 2.8 0v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2.8-3.8a1.4 1.4 0 0 1 2.2-1.7Z"/></symbol>
+    <symbol id="ic-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a13 13 0 0 1 17 0M6.8 12.8a8.2 8.2 0 0 1 10.4 0m-7 3.2a3.6 3.6 0 0 1 3.6 0"/><circle cx="12" cy="18.6" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 3 2 4-5 4 4"/></symbol>
     <symbol id="ic-route" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/><path d="M8 5.5h8a3 3 0 0 1 0 6H8a3.5 3.5 0 0 0 0 7h8"/></symbol>
     <symbol id="ic-undo" viewBox="0 0 24 24"><path d="m8 5-4 4 4 4M4 9h10a5 5 0 0 1 0 10h-2"/></symbol>
     <symbol id="ic-redo" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4m4-4H10a5 5 0 0 0 0 10h2"/></symbol>
     <symbol id="ic-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
-    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
-    <symbol id="ic-up" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="ic-up" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
     <symbol id="ic-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
-    <symbol id="ic-plan" viewBox="0 0 24 24"><path d="M3 3h18v18H3ZM3 11h7m4 0h7M10 3v12m0 3v3m4-4h7"/></symbol>
+    <symbol id="ic-plan" viewBox="0 0 24 24"><path d="M3 4h18v16H3ZM3 12h7m4 0h7M10 4v11m0 3v2m4-4h7"/></symbol>
+    <symbol id="ic-components" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M17.5 14v7M14 17.5h7"/></symbol>
     <symbol id="ic-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="ic-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="ic-warn" viewBox="0 0 24 24"><path d="M12 4 3 19h18L12 4Zm0 5.5v4"/><circle cx="12" cy="16.2" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   </svg>
+
   <header class="top" hidden>
     <div class="identity">
       <div class="floor-mark" aria-hidden="true">AP</div>
@@ -563,10 +1027,10 @@ dd { margin-left: 0; color: var(--muted); }
     </div>
     <div class="file-tools">
       <button id="open-help" type="button">使用说明</button>
-      <button id="import-btn" type="button"><svg class="icon"><use href="#ic-up"/></svg> 导入工程</button>
+      <button id="import-btn" type="button" class="outline"><svg class="icon sm"><use href="#ic-up"/></svg>导入工程</button>
       <input id="import-file" type="file" accept=".json,.html,.htm,application/json,text/html" hidden>
       <details class="menu" id="export-menu">
-        <summary class="button primary"><svg class="icon"><use href="#ic-download"/></svg> 保存与导出<svg class="icon chevron"><use href="#ic-chevron"/></svg></summary>
+        <summary class="button primary"><svg class="icon sm"><use href="#ic-download"/></svg>保存与导出<svg class="icon chevron"><use href="#ic-chevron"/></svg></summary>
         <div class="menu-body">
           <button id="export-html" type="button">保存可编辑 HTML</button>
           <button id="export-json" type="button">导出本图对象 JSON</button>
@@ -578,54 +1042,72 @@ dd { margin-left: 0; color: var(--muted); }
   </header>
 
   <main class="workspace">
+    <aside class="tool-rail" aria-label="绘图工具">
+      <div class="rail-group mode-group" role="group" aria-label="编辑模式">
+        <button type="button" class="rail-btn" data-mode="select" aria-pressed="true" title="选择 (V)"><svg class="icon"><use href="#ic-select"/></svg><span>选择</span></button>
+        <button type="button" class="rail-btn" data-mode="pan" aria-pressed="false" title="平移 (H / 空格)"><svg class="icon"><use href="#ic-hand"/></svg><span>平移</span></button>
+        <button type="button" class="rail-btn" data-mode="ap" aria-pressed="false" title="放置 AP (A)"><svg class="icon"><use href="#ic-wifi"/></svg><span>AP</span></button>
+        <button type="button" class="rail-btn" data-mode="wire" aria-pressed="false" title="绘制布线 (L)"><svg class="icon"><use href="#ic-route"/></svg><span>布线</span></button>
+        <button type="button" class="rail-btn" data-mode="photo" aria-pressed="false" title="放置照片点 (P)"><svg class="icon"><use href="#ic-photo"/></svg><span>照片点</span></button>
+      </div>
+      <div class="rail-sep" aria-hidden="true"></div>
+      <div class="rail-group" role="group" aria-label="组件库">
+        <button type="button" class="rail-btn" id="component-library" aria-pressed="false" title="平面图组件库"><svg class="icon"><use href="#ic-components"/></svg><span>组件</span></button>
+      </div>
+    </aside>
+
     <section class="drawing" aria-label="平面图编辑区">
       <div class="drawing-controls">
-      <div class="toolbar" aria-label="绘图工具">
-        <div class="tool-group mode-group" role="group" aria-label="编辑模式">
-          <button type="button" data-mode="select" aria-pressed="true" title="选择 (V)"><svg class="icon"><use href="#ic-select"/></svg>选择</button>
-          <button type="button" data-mode="pan" aria-pressed="false" title="平移 (H)"><svg class="icon"><use href="#ic-hand"/></svg>平移</button>
-          <button type="button" data-mode="ap" aria-pressed="false" title="放置 AP (A)"><svg class="icon"><use href="#ic-wifi"/></svg>放置 AP</button>
-          <button type="button" data-mode="wire" aria-pressed="false" title="绘制布线 (L)"><svg class="icon"><use href="#ic-route"/></svg>绘制布线</button>
-          <button type="button" data-mode="photo" aria-pressed="false" title="照片点 (P)"><svg class="icon"><use href="#ic-photo"/></svg>照片点</button>
-          <button type="button" id="component-library"><svg class="icon"><use href="#ic-plan"/></svg>组件</button>
-          <button type="button" id="rf-quick" aria-pressed="false" title="Wi-Fi 热力图"><svg class="icon"><use href="#ic-heat"/></svg>热力图</button>
-        </div>
-        <div class="tool-group history-group" role="group" aria-label="历史">
-          <button id="undo" type="button" class="icon-btn" aria-label="撤销" title="撤销 (Ctrl+Z)" disabled><svg class="icon"><use href="#ic-undo"/></svg></button>
-          <button id="redo" type="button" class="icon-btn" aria-label="重做" title="重做 (Ctrl+Y)" disabled><svg class="icon"><use href="#ic-redo"/></svg></button>
-        </div>
-        <div class="tool-group layer-group">
-          <details class="menu" id="layers-menu">
-            <summary class="button"><svg class="icon"><use href="#ic-layers"/></svg> 图层<svg class="icon chevron"><use href="#ic-chevron"/></svg></summary>
-            <div class="menu-body layer-body">
-              <label><input id="show-axes" type="checkbox" checked>轴网与尺寸</label>
-              <label><input id="show-labels" type="checkbox" checked>功能区名称</label>
-              <label><input id="show-components" type="checkbox" checked>标准组件</label>
-              <label><input id="show-furniture" type="checkbox" checked>家具与工位</label>
-              <label><input id="show-aps" type="checkbox" checked>AP 点位</label>
-              <label><input id="show-wires" type="checkbox" checked>布线</label>
-              <label><input id="show-photos" type="checkbox" checked>照片点</label>
+        <div class="context-bar">
+          <div class="context-left">
+            <div class="map-key"><svg class="icon sm"><use href="#ic-plan"/></svg><span id="floor-title"></span></div>
+            <button id="scale-calibrate" type="button" class="scale-badge">比例校准</button>
+            <div class="segmented" role="group" aria-label="底图切换">
+              <button id="vector-btn" type="button" aria-pressed="true">规划底图</button>
+              <button id="source-btn" type="button" aria-pressed="false">原图对照</button>
             </div>
-          </details>
-        </div>
-      </div>
-
-      <div id="plan-alert" class="plan-alert" hidden>
-        <span id="plan-alert-text" role="status"></span><button type="button" id="plan-alert-open" class="outline">查看预警</button>
-      </div>
-      </div>
-      <div class="canvas" id="canvas" data-mode="select">
-        <div class="canvas-head">
-          <div class="map-key"><svg class="icon"><use href="#ic-plan"/></svg><span id="floor-title"></span></div>
-          <div class="segmented" role="group" aria-label="底图和比例">
-            <button id="vector-btn" type="button" aria-pressed="true">规划底图</button>
-            <button id="source-btn" type="button" aria-pressed="false">原图对照</button>
-            <button id="scale-calibrate" type="button">比例校准</button>
+          </div>
+          <div class="context-right">
+            <div class="tool-group history-group" role="group" aria-label="历史">
+              <button id="undo" type="button" class="icon-btn" aria-label="撤销" title="撤销 (Ctrl+Z)" disabled><svg class="icon"><use href="#ic-undo"/></svg></button>
+              <button id="redo" type="button" class="icon-btn" aria-label="重做" title="重做 (Ctrl+Y)" disabled><svg class="icon"><use href="#ic-redo"/></svg></button>
+            </div>
+            <details class="menu" id="layers-menu">
+              <summary class="button"><svg class="icon sm"><use href="#ic-layers"/></svg>图层<svg class="icon chevron"><use href="#ic-chevron"/></svg></summary>
+              <div class="menu-body layer-body">
+                <label><input id="show-axes" type="checkbox" checked>轴网与尺寸</label>
+                <label><input id="show-labels" type="checkbox" checked>功能区名称</label>
+                <label><input id="show-components" type="checkbox" checked>标准组件</label>
+                <label><input id="show-furniture" type="checkbox" checked>家具与工位</label>
+                <label><input id="show-aps" type="checkbox" checked>AP 点位</label>
+                <label><input id="show-wires" type="checkbox" checked>布线</label>
+                <label><input id="show-photos" type="checkbox" checked>照片点</label>
+                <div class="layer-divider"></div>
+                <label><input id="show-review" type="checkbox">高亮待确认组件</label>
+              </div>
+            </details>
           </div>
         </div>
+        <div id="plan-alert" class="plan-alert" hidden>
+          <svg class="icon sm alert-icon"><use href="#ic-warn"/></svg>
+          <span id="plan-alert-text" role="status"></span>
+          <button type="button" id="plan-alert-open" class="outline alert-action">查看预警</button>
+        </div>
+      </div>
 
+      <div class="canvas" id="canvas" data-mode="select">
         <svg id="map" tabindex="0" xmlns="http://www.w3.org/2000/svg" viewBox="%%VIEWBOX%%" aria-label="当前平面图">
           <title id="sheet-title">当前平面图</title>
+          <defs id="cad-defs">
+            <pattern id="cad-hatch-brick" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="4" height="4" fill="#ffffff"/>
+              <line x1="0" y1="0" x2="0" y2="4" stroke="#52606d" stroke-width="0.65"/>
+            </pattern>
+            <pattern id="cad-hatch-block" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="5" height="5" fill="#f5f7fa"/>
+              <path d="M 0 0 V 5 M 0 0 H 5" fill="none" stroke="#616e7c" stroke-width="0.55"/>
+            </pattern>
+          </defs>
           <g id="sheet">
             %%FLOOR_ART%%
             <g id="rf-heat-layer" pointer-events="none"></g>
@@ -634,6 +1116,7 @@ dd { margin-left: 0; color: var(--muted); }
             <g id="component-facility-layer"></g>
             <g id="component-structure-layer"></g>
             <g id="component-furniture-layer"></g>
+            <g id="component-review-layer" pointer-events="none"></g>
             <g id="rf-wall-layer" style="display:none"></g>
             <g id="wire-layer"></g>
             <g id="rf-pair-coverage-layer" pointer-events="none"></g>
@@ -652,331 +1135,424 @@ dd { margin-left: 0; color: var(--muted); }
           </g>
         </svg>
 
+        <dialog id="component-library-dialog" class="flyout" aria-labelledby="component-library-title">
+          <div class="flyout-head">
+            <h2 id="component-library-title">平面图组件</h2>
+            <button type="button" class="icon-btn" data-close="component-library-dialog" aria-label="关闭组件库"><svg class="icon"><use href="#ic-close"/></svg></button>
+          </div>
+          <div class="flyout-search">
+            <svg class="icon sm"><use href="#ic-search"/></svg>
+            <input id="component-search" type="search" placeholder="搜索组件名称或类型…" aria-label="搜索组件">
+          </div>
+          <div class="flyout-tabs" role="group" aria-label="组件库视图">
+            <button type="button" id="component-tab-catalog" aria-pressed="true">组件库</button>
+            <button type="button" id="component-tab-placed" aria-pressed="false">本图组件 <span id="component-placed-count" class="tab-count">0</span></button>
+          </div>
+          <div id="component-catalog-panel" class="flyout-body">
+            <div id="component-catalog-grid" aria-label="标准组件目录"></div>
+          </div>
+          <div id="component-placed-panel" class="flyout-body" hidden>
+            <div id="component-list" aria-label="本图组件"></div>
+          </div>
+        </dialog>
+
         <form id="inspector" aria-labelledby="selection-title" hidden>
-          <header class="selection-card-head"><h2 id="selection-title">对象属性</h2><button id="close-inspector" type="button" aria-label="关闭属性卡片">关闭</button></header><div class="selection-card-body">
-          <section id="ap-preset" class="ap-preset" aria-label="AP 型号预设" hidden>
-            <div class="preset-fields">
-              <label>品牌<select id="preset-brand"><option value="">选择品牌</option></select></label>
-              <label>型号预设<select id="preset-model" disabled><option value="">先选品牌</option></select></label>
+          <header class="selection-card-head">
+            <h2 id="selection-title">对象属性</h2>
+            <button id="close-inspector" type="button" class="icon-btn" aria-label="关闭属性卡片"><svg class="icon"><use href="#ic-close"/></svg></button>
+          </header>
+          <div class="selection-card-body">
+            <section id="ap-preset" class="ap-preset" aria-label="AP 型号预设" hidden>
+              <div class="preset-fields">
+                <label>品牌<select id="preset-brand"><option value="">选择品牌</option></select></label>
+                <label>型号预设<select id="preset-model" disabled><option value="">先选品牌</option></select></label>
+              </div>
+              <div class="preset-details">
+                <span id="preset-info"></span>
+                <span id="preset-source"></span>
+              </div>
+              <button type="button" class="outline" id="preset-custom" hidden>转为自定义</button>
+            </section>
+            <label for="edit-name">名称</label>
+            <input id="edit-name" maxlength="64" required>
+            <label for="edit-type" id="type-label">型号</label>
+            <input id="edit-type" maxlength="72">
+            <div id="wire-fields" hidden>
+              <label for="edit-style">线型</label>
+              <select id="edit-style"><option value="solid">实线</option><option value="dashed">虚线</option></select>
             </div>
-            <div class="preset-details">
-              <span id="preset-info"></span>
-              <span id="preset-source"></span>
+            <label for="edit-note">备注</label>
+            <textarea id="edit-note" rows="2" maxlength="400"></textarea>
+            <p id="selected-detail" class="selection-detail"></p>
+            <button type="button" class="outline" id="edit-selected-radio" hidden>配置射频</button>
+            <div id="vertex-actions" class="vertex-actions" hidden>
+              <button id="insert-vertex" type="button">在选中点后插入</button>
+              <button id="remove-vertex" type="button">移除所选点</button>
             </div>
-            <button type="button" class="outline" id="preset-custom" hidden>转为自定义</button>
-          </section>
-          <label for="edit-name">名称</label>
-          <input id="edit-name" maxlength="64" required>
-          <label for="edit-type" id="type-label">型号</label>
-          <input id="edit-type" maxlength="72">
-          <div id="wire-fields" hidden>
-            <label for="edit-style">线型</label>
-            <select id="edit-style"><option value="solid">实线</option><option value="dashed">虚线</option></select>
           </div>
-          <label for="edit-note">备注</label>
-          <textarea id="edit-note" rows="2" maxlength="400"></textarea>
-          <p id="selected-detail" class="selection-detail"></p>
-          <button type="button" class="outline" id="edit-selected-radio" hidden>配置射频</button>
-          <div id="vertex-actions" class="vertex-actions" hidden>
-            <button id="insert-vertex" type="button">在选中点后插入</button>
-            <button id="remove-vertex" type="button">移除所选点</button>
+          <div class="form-actions selection-card-actions">
+            <button class="danger" id="delete-item" type="button">删除对象</button>
+            <button class="primary" type="submit">应用属性</button>
           </div>
-          </div><div class="form-actions selection-card-actions"><button class="primary" type="submit">应用属性</button><button class="danger" id="delete-item" type="button">删除对象</button></div>
         </form>
+
         <div class="canvas-foot">
-          <button id="finish-wire" type="button" class="primary" hidden disabled>完成布线 ↵</button>
+          <button id="finish-wire" type="button" class="primary finish-wire-btn" hidden disabled><svg class="icon sm"><use href="#ic-check"/></svg>完成布线</button>
           <div class="zoom" role="group" aria-label="缩放">
-            <button id="zoom-out" type="button" class="icon-btn" aria-label="缩小">−</button>
+            <button id="zoom-out" type="button" class="icon-btn" aria-label="缩小" title="缩小"><svg class="icon sm"><use href="#ic-minus"/></svg></button>
             <output id="zoom-level" aria-label="当前缩放">100%</output>
-            <button id="zoom-in" type="button" class="icon-btn" aria-label="放大">+</button>
-            <button id="fit" type="button" class="icon-btn fit" aria-label="适合窗口" title="适合窗口 (0)"><svg class="icon"><use href="#ic-fit"/></svg></button>
+            <button id="zoom-in" type="button" class="icon-btn" aria-label="放大" title="放大"><svg class="icon sm"><use href="#ic-plus"/></svg></button>
+            <button id="fit" type="button" class="icon-btn fit" aria-label="适合窗口" title="适合窗口 (0)"><svg class="icon sm"><use href="#ic-fit"/></svg></button>
           </div>
         </div>
       </div>
+
       <div class="status-bar">
         <span id="mode-tip" aria-live="polite">点击对象查看属性，滚轮缩放。</span>
-        <span id="save-state" role="status">本地草稿</span>
+        <span class="save-pill"><span class="save-dot" aria-hidden="true"></span><span id="save-state" role="status">本地草稿</span></span>
       </div>
     </section>
 
     <aside class="sidebar" aria-label="图纸信息与对象">
       <div class="tabs" role="group" aria-label="显示面板">
-        <button id="tab-overview" type="button" aria-pressed="true" aria-controls="overview">区域识别</button>
+        <button id="tab-overview" type="button" aria-pressed="true" aria-controls="overview">区域</button>
         <button id="tab-objects" type="button" aria-pressed="false" aria-controls="objects">对象 <span id="object-count">0</span></button>
         <button id="tab-photos" type="button" aria-pressed="false" aria-controls="photos">照片 <span class="tab-count" id="photo-count">0</span></button>
-        <button id="tab-rf-panel" type="button" aria-pressed="false" aria-controls="rf-panel">热力图</button>
+        <button id="tab-rf-panel" type="button" aria-pressed="false" aria-controls="rf-panel">射频</button>
       </div>
+
       <section id="overview" class="panel">
         <h2>区域布局</h2>
         <p class="panel-intro">点击下方区域，在图上定位。</p>
         <div id="room-list"></div>
         <div id="room-note" class="room-note" hidden></div>
-        <div class="analysis-note">
-          <h3>弱电规划参考</h3>
-          <p>机房和走道可作为回线参考。现场核对机柜、吊顶桥架、穿墙点和管道井用途。</p>
-          <p>工位间和会议区可按实际使用人数分别规划。AP 点数与安装位置结合墙材和无线勘测复核。</p>
-          <p class="muted">按本图比例估算布线平面距离。现场计量时另计竖向引下与余量。</p>
-        </div>
+        <details class="rf-fold overview-tips">
+          <summary class="fold-head"><svg class="icon sm fold-chevron"><use href="#ic-chevron"/></svg><span class="fold-title">规划提示</span></summary>
+          <div class="fold-body">
+            <p>机房和走道可作为回线参考。现场核对机柜、吊顶桥架、穿墙点和管道井用途。</p>
+            <p>工位间和会议区可按实际使用人数分别规划。AP 点数与安装位置结合墙材和无线勘测复核。</p>
+            <p class="muted">按本图比例估算布线平面距离。现场计量时另计竖向引下与余量。</p>
+          </div>
+        </details>
       </section>
+
       <section id="objects" class="panel" hidden>
-        <h2>规划对象</h2>
-        <div class="bulk-toolbar">
-          <p id="bulk-count" role="status">勾选对象可批量编辑</p>
-          <button id="bulk-edit" type="button" class="outline" disabled>批量编辑</button>
-          <button id="bulk-clear" type="button" class="outline" disabled>清空选择</button>
+        <div class="objects-sticky">
+          <h2>规划对象</h2>
+          <div class="bulk-toolbar">
+            <p id="bulk-count" role="status">勾选对象可批量编辑</p>
+            <button id="bulk-edit" type="button" class="outline" disabled>批量编辑</button>
+            <button id="bulk-clear" type="button" class="outline" disabled>清空选择</button>
+          </div>
         </div>
         <div id="object-list"></div>
       </section>
-<section id="photos" class="panel" hidden>
-  <div class="section-title"><h2>现场照片</h2><button type="button" id="add-photo-from-panel">＋ 照片点</button></div>
-  <p class="panel-intro">选择图上的点位，照片可在这里展开或收起。</p>
-  <p id="asset-size" class="asset-size"></p>
-  <div id="photo-list"></div>
-  <input id="photo-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" multiple hidden>
-  <form id="photo-form" hidden>
-    <div class="section-title"><h3>照片点位</h3><button id="collapse-photo" type="button">收起</button></div>
-    <div class="field"><label for="photo-name">名称</label><input id="photo-name" required maxlength="64"></div>
-    <div class="field"><label for="photo-note">备注</label><textarea id="photo-note" rows="2" maxlength="500"></textarea></div>
-    <p class="panel-intro" id="photo-location"></p>
-    <div id="photo-gallery" class="photo-gallery"></div>
-    <button id="append-photos" type="button" class="outline">＋ 添加照片</button>
-    <div class="form-actions"><button type="submit" class="primary">应用属性</button><button type="button" class="danger" id="delete-photo">删除点位</button></div>
-  </form>
-</section>
-<section id="rf-panel" class="panel" hidden>
-  <div class="section-title"><h2>Wi-Fi 热力图</h2><label class="toggle-control"><input id="rf-show" type="checkbox">显示</label></div>
-  <p class="panel-intro">预测下行信号 · 用于布点比较</p>
-  <div class="rf-grid">
-    <div class="field"><label for="rf-band">频段</label><select id="rf-band"><option value="2.4">2.4 GHz</option><option value="5">5 GHz</option><option value="6">6 GHz</option></select></div>
-    <div class="field"><label for="rf-target">查看</label><select id="rf-target" aria-label="热力图 AP"></select></div>
-    <div class="field"><label for="rf-threshold">门限 dBm</label><input id="rf-threshold" type="number" min="-110" max="-35" step="1"></div>
-    <div class="field"><label for="rf-opacity">图层透明度</label><input id="rf-opacity" type="range" min=".2" max=".8" step=".01"></div>
-  </div>
-  <label class="toggle-control weak-control"><input id="rf-weak" type="checkbox">只显示低于门限的区域</label>
-  <div id="heat-legend" class="heat-legend" aria-label="dBm 色阶"></div>
-  <div class="rf-summary" id="rf-summary" role="status"></div>
-  <div class="rf-actions">
-    <button type="button" id="rf-calibrate" class="outline" hidden>校准比例</button>
-    <button type="button" id="rf-add-ap" class="outline" data-mode="ap" hidden>放置 AP</button>
-    <button type="button" id="sample-mode" class="outline" data-mode="sample">点位读数</button>
-    <button type="button" id="open-rf-settings" class="outline">模型设置</button>
-  </div>
-  <div id="rf-reading" class="reading" hidden></div>
-  <section id="interference-panel" class="risk-panel" aria-labelledby="interference-heading">
-    <div class="section-title"><h3 id="interference-heading">干扰预警</h3><label class="toggle-control"><input id="risk-show" type="checkbox" aria-controls="risk-body">显示</label></div>
-    <div id="risk-body" hidden>
-      <p class="panel-intro"><strong>底色</strong>显示局部信号叠加复核区。<strong>连线</strong>显示 AP 互听争用或近距提示。</p>
-      <div class="risk-legend" aria-label="局部复核图例">
-        <span><i class="risk-key" data-kind="cochannel"></i>本点同信道</span>
-        <span><i class="risk-key" data-kind="overlap"></i>频谱重叠</span>
-        <span><i class="risk-key" data-kind="both"></i>两类风险</span>
-      </div>
-      <p class="rf-summary" id="risk-summary" role="status"></p>
-      <div class="rf-actions">
-        <button type="button" id="risk-sample-mode" class="outline" data-mode="risk-sample">预警读数</button>
-        <button type="button" id="risk-open-trial" class="outline">试算信道</button>
-        <button type="button" id="risk-clear-trial" class="outline" hidden>退出试算</button>
-      </div>
-      <div class="risk-trial-tag" id="risk-trial-tag" hidden></div>
-      <div id="risk-reading" class="rf-reading" hidden></div>
-      <div id="plan-alert-current" hidden>
-        <h4>项目 AP 预警</h4>
-        <div id="pair-coverage-card" class="pair-coverage-card" hidden>
-          <strong>双 AP 覆盖</strong><button type="button" id="pair-coverage-close" class="outline">关闭轮廓</button>
-          <p id="pair-coverage-summary" role="status"></p>
-        </div>
-        <ul id="plan-alert-details" class="risk-reading-list"></ul>
-      </div>
-      <details class="risk-compact" id="risk-evidence">
-        <summary>预警依据与筛查设置</summary>
-        <div class="risk-threshold-row">
-          <label for="risk-threshold">信号筛查门槛</label><input id="risk-threshold" type="number" min="-115" max="-40" step="1"><span>dBm</span>
-        </div>
-        <div class="risk-threshold-row">
-          <label for="risk-local-margin">局部信号差门槛</label><input id="risk-local-margin" type="number" min="0" max="35" step="1"><span>dB</span>
-        </div>
-        <p class="panel-intro">局部着色要求频谱重叠、服务信号达到覆盖门槛、邻居达到筛查门槛，并且邻居至多比服务信号弱设定的 dB 数。信号差是规划筛查参数。AP 层面的互听争用和近距提示只画连线；实际忙闲和吞吐需现场复测。</p>
-        <p class="panel-intro">−82 dBm 参考 20 MHz 载波侦听示例。近距提示按 5 m 内且互听较强值达到 −45 dBm。贴邻信道的泄漏强度需要现场测量。</p>
-        <div id="risk-pairs"></div>
-        <p class="panel-intro reference-links">
-          <a href="https://www.cisco.com/c/en/us/td/docs/wireless/controller/technotes/8-3/b_RRM_White_Paper/dca.html" target="_blank" rel="noopener noreferrer">Cisco 信道侦听</a>
-          <a href="https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Channel_Planning_Best_Practices" target="_blank" rel="noopener noreferrer">Meraki 信道规划</a>
-          <a href="https://www.itu.int/rec/R-REC-P.1238-13-202509-I/en" target="_blank" rel="noopener noreferrer">ITU 室内传播</a>
-        </p>
-      </details>
-      <details class="risk-compact" id="risk-sources">
-        <summary id="risk-source-title">周边 AP 与实测点</summary>
-        <div class="rf-actions">
-          <button type="button" id="risk-add-neighbor" class="outline" data-mode="neighbor-place">标记周边 AP</button>
-          <button type="button" id="risk-add-survey" class="outline" data-mode="survey-place">添加实测点</button>
-        </div>
-        <div id="risk-source-list"></div>
-      </details>
-    </div>
-  </section>
-  <details class="risk-compact plan-settings" id="plan-channel-pools">
-    <summary id="plan-band-summary">自动信道规划</summary>
-    <div class="field plan-band-field">
-      <label for="plan-band-mode">项目规划频段</label>
-      <select id="plan-band-mode">
-        <option value="5">全部 AP 按 5 GHz（默认）</option>
-        <option value="2.4">全部 AP 按 2.4 GHz</option>
-        <option value="dual">同时规划 2.4 GHz 和 5 GHz</option>
-      </select>
-    </div>
-    <details class="plan-band-extra">
-      <summary>扩展频段</summary>
-      <label class="toggle-control"><input id="plan-band-6" type="checkbox">同时纳入已在 AP 上启用的 6 GHz</label>
-    </details>
-    <p class="panel-intro">切换后按所选频段重算覆盖和预警，另一个频段的 AP 参数和手动信道可继续使用。</p>
-    <form id="plan-pools-form">
-      <p class="panel-intro">自动模式采用 20 MHz，优先避开互听明显的项目 AP，并参考已录入的周边 AP 和测点。候选信道可按现场可用范围修改，留空时该频段等待手动设置。</p>
-      <div class="field"><label for="plan-pool-24">2.4 GHz 候选</label><input id="plan-pool-24" maxlength="230" placeholder="例 1, 6, 11"></div>
-      <div class="field"><label for="plan-pool-5">5 GHz 候选</label><input id="plan-pool-5" maxlength="270" placeholder="例 36, 44, 149"></div>
-      <div class="field"><label for="plan-pool-6">6 GHz 候选</label><input id="plan-pool-6" maxlength="300" placeholder="按当地可用信道填写"></div>
-      <button type="submit" class="outline">应用候选信道</button>
-      <p class="panel-intro" id="plan-pool-result" role="status"></p>
-    </form>
-  </details>
-  <div class="rf-section">
-    <h3>AP 射频参数</h3>
-    <div id="radio-list"></div>
-    <button type="button" id="export-rf-profile" class="outline">导出 AP 参数 JSON</button>
-  </div>
-  <div class="rf-section">
-    <div class="section-title"><h3>射频障碍</h3><button type="button" id="add-wall" class="outline">＋ 手工障碍</button></div>
-    <label class="toggle-control"><input id="show-walls" type="checkbox">显示射频障碍</label>
-    <p id="wall-summary" class="panel-intro"></p>
-    <details id="wall-details"><summary>查看障碍列表</summary><div id="wall-list"></div></details>
-  </div>
-</section>
 
+      <section id="photos" class="panel" hidden>
+        <div class="section-title"><h2>现场照片</h2><button type="button" id="add-photo-from-panel" class="outline"><svg class="icon sm"><use href="#ic-plus"/></svg>照片点</button></div>
+        <p class="panel-intro">选择图上的点位，照片可在这里展开或收起。</p>
+        <p id="asset-size" class="asset-size"></p>
+        <div id="photo-list"></div>
+        <input id="photo-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" multiple hidden>
+        <form id="photo-form" hidden>
+          <div class="section-title"><h3>照片点位</h3><button id="collapse-photo" type="button">收起</button></div>
+          <div class="field"><label for="photo-name">名称</label><input id="photo-name" required maxlength="64"></div>
+          <div class="field"><label for="photo-note">备注</label><textarea id="photo-note" rows="2" maxlength="500"></textarea></div>
+          <p class="panel-intro" id="photo-location"></p>
+          <div id="photo-gallery" class="photo-gallery"></div>
+          <button id="append-photos" type="button" class="outline"><svg class="icon sm"><use href="#ic-plus"/></svg>添加照片</button>
+          <div class="photo-form-actions"><button type="submit" class="primary">应用属性</button><button type="button" class="danger" id="delete-photo">删除点位</button></div>
+        </form>
+      </section>
+
+      <section id="rf-panel" class="panel" hidden>
+        <div class="panel-sec">
+          <div class="section-title"><h2>Wi-Fi 热力图</h2><label class="toggle-control"><input id="rf-show" type="checkbox">显示</label></div>
+          <p class="panel-intro">预测下行信号 · 用于布点比较</p>
+          <div class="rf-grid">
+            <div class="field"><label for="rf-band">频段</label><select id="rf-band"><option value="2.4">2.4 GHz</option><option value="5">5 GHz</option><option value="6">6 GHz</option></select></div>
+            <div class="field"><label for="rf-target">查看</label><select id="rf-target" aria-label="热力图 AP"></select></div>
+            <div class="field"><label for="rf-threshold">门限 dBm</label><input id="rf-threshold" type="number" min="-110" max="-35" step="1"></div>
+            <div class="field"><label for="rf-opacity">图层透明度</label><input id="rf-opacity" type="range" min=".2" max=".8" step=".01"></div>
+          </div>
+          <label class="toggle-control weak-control"><input id="rf-weak" type="checkbox">只显示低于门限的区域</label>
+          <div id="heat-legend" class="heat-legend" aria-label="dBm 色阶"></div>
+          <div class="rf-summary" id="rf-summary" role="status"></div>
+          <div class="rf-actions">
+            <button type="button" id="rf-calibrate" class="outline" hidden>校准比例</button>
+            <button type="button" id="rf-add-ap" class="outline" data-mode="ap" hidden>放置 AP</button>
+            <button type="button" id="sample-mode" class="outline" data-mode="sample">点位读数</button>
+            <button type="button" id="open-rf-settings" class="outline">模型设置</button>
+          </div>
+          <div id="rf-reading" class="reading" hidden></div>
+        </div>
+
+        <details id="interference-panel" class="rf-fold" aria-labelledby="interference-heading">
+          <summary class="fold-head">
+            <svg class="icon sm fold-chevron"><use href="#ic-chevron"/></svg>
+            <h3 id="interference-heading" class="fold-title">干扰预警</h3>
+            <span id="risk-badge" class="fold-badge">未开启</span>
+          </summary>
+          <div class="fold-body">
+            <label class="toggle-control"><input id="risk-show" type="checkbox" aria-controls="risk-body">显示干扰预警图层</label>
+            <div id="risk-body" hidden>
+              <p class="panel-intro"><strong>底色</strong>显示局部信号叠加复核区，<strong>连线</strong>显示 AP 互听争用或近距提示。</p>
+              <div class="risk-legend" aria-label="局部复核图例">
+                <span><i class="risk-key" data-kind="cochannel"></i>本点同信道</span>
+                <span><i class="risk-key" data-kind="overlap"></i>频谱重叠</span>
+                <span><i class="risk-key" data-kind="both"></i>两类风险</span>
+              </div>
+              <p class="rf-summary" id="risk-summary" role="status"></p>
+              <div class="rf-actions">
+                <button type="button" id="risk-sample-mode" class="outline" data-mode="risk-sample">预警读数</button>
+                <button type="button" id="risk-open-trial" class="outline">试算信道</button>
+                <button type="button" id="risk-clear-trial" class="outline" hidden>退出试算</button>
+              </div>
+              <div class="risk-trial-tag" id="risk-trial-tag" hidden></div>
+              <div id="risk-reading" class="reading" hidden></div>
+              <div id="plan-alert-current" hidden>
+                <h4>项目 AP 预警</h4>
+                <div id="pair-coverage-card" class="pair-coverage-card" hidden>
+                  <strong>双 AP 覆盖</strong><button type="button" id="pair-coverage-close" class="outline">关闭轮廓</button>
+                  <p id="pair-coverage-summary" role="status"></p>
+                </div>
+                <ul id="plan-alert-details" class="risk-reading-list"></ul>
+              </div>
+              <details class="risk-compact" id="risk-evidence">
+                <summary>预警依据与筛查设置</summary>
+                <div class="risk-threshold-row">
+                  <label for="risk-threshold">信号筛查门槛</label><input id="risk-threshold" type="number" min="-115" max="-40" step="1"><span>dBm</span>
+                </div>
+                <div class="risk-threshold-row">
+                  <label for="risk-local-margin">局部信号差门槛</label><input id="risk-local-margin" type="number" min="0" max="35" step="1"><span>dB</span>
+                </div>
+                <p class="panel-intro">局部着色要求频谱重叠、服务信号达到覆盖门槛、邻居达到筛查门槛，并且邻居至多比服务信号弱设定的 dB 数。信号差是规划筛查参数。AP 层面的互听争用和近距提示只画连线；实际忙闲和吞吐需现场复测。</p>
+                <p class="panel-intro">−82 dBm 参考 20 MHz 载波侦听示例。近距提示按 5 m 内且互听较强值达到 −45 dBm。贴邻信道的泄漏强度需要现场测量。</p>
+                <div id="risk-pairs"></div>
+                <p class="panel-intro reference-links">
+                  <a href="https://www.cisco.com/c/en/us/td/docs/wireless/controller/technotes/8-3/b_RRM_White_Paper/dca.html" target="_blank" rel="noopener noreferrer">Cisco 信道侦听</a>
+                  <a href="https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Channel_Planning_Best_Practices" target="_blank" rel="noopener noreferrer">Meraki 信道规划</a>
+                  <a href="https://www.itu.int/rec/R-REC-P.1238-13-202509-I/en" target="_blank" rel="noopener noreferrer">ITU 室内传播</a>
+                </p>
+              </details>
+              <details class="risk-compact" id="risk-sources">
+                <summary id="risk-source-title">周边 AP 与实测点</summary>
+                <div class="rf-actions">
+                  <button type="button" id="risk-add-neighbor" class="outline" data-mode="neighbor-place">标记周边 AP</button>
+                  <button type="button" id="risk-add-survey" class="outline" data-mode="survey-place">添加实测点</button>
+                </div>
+                <div id="risk-source-list"></div>
+              </details>
+            </div>
+          </div>
+        </details>
+
+        <details class="rf-fold" id="plan-channel-pools">
+          <summary class="fold-head">
+            <svg class="icon sm fold-chevron"><use href="#ic-chevron"/></svg>
+            <span class="fold-title">自动信道规划</span>
+            <span id="plan-band-summary" class="fold-badge">5 GHz</span>
+          </summary>
+          <div class="fold-body">
+            <div class="field plan-band-field">
+              <label for="plan-band-mode">项目规划频段</label>
+              <select id="plan-band-mode">
+                <option value="5">全部 AP 按 5 GHz（默认）</option>
+                <option value="2.4">全部 AP 按 2.4 GHz</option>
+                <option value="dual">同时规划 2.4 GHz 和 5 GHz</option>
+              </select>
+            </div>
+            <details class="plan-band-extra">
+              <summary>扩展频段</summary>
+              <label class="toggle-control"><input id="plan-band-6" type="checkbox">同时纳入已在 AP 上启用的 6 GHz</label>
+            </details>
+            <p class="panel-intro">切换后按所选频段重算覆盖和预警，另一个频段的 AP 参数和手动信道可继续使用。</p>
+            <form id="plan-pools-form">
+              <p class="panel-intro">自动模式采用 20 MHz，优先避开互听明显的项目 AP，并参考已录入的周边 AP 和测点。候选信道可按现场可用范围修改，留空时该频段等待手动设置。</p>
+              <div class="field"><label for="plan-pool-24">2.4 GHz 候选</label><input id="plan-pool-24" maxlength="230" placeholder="例 1, 6, 11"></div>
+              <div class="field"><label for="plan-pool-5">5 GHz 候选</label><input id="plan-pool-5" maxlength="270" placeholder="例 36, 44, 149"></div>
+              <div class="field"><label for="plan-pool-6">6 GHz 候选</label><input id="plan-pool-6" maxlength="300" placeholder="按当地可用信道填写"></div>
+              <button type="submit" class="outline">应用候选信道</button>
+              <p class="panel-intro" id="plan-pool-result" role="status"></p>
+            </form>
+          </div>
+        </details>
+
+        <details class="rf-fold" id="rf-sec-radios">
+          <summary class="fold-head">
+            <svg class="icon sm fold-chevron"><use href="#ic-chevron"/></svg>
+            <span class="fold-title">AP 射频参数</span>
+            <span id="rf-radio-badge" class="fold-badge">0 台</span>
+          </summary>
+          <div class="fold-body">
+            <div id="radio-list"></div>
+            <button type="button" id="export-rf-profile" class="outline">导出 AP 参数 JSON</button>
+          </div>
+        </details>
+
+        <details class="rf-fold" id="rf-sec-walls">
+          <summary class="fold-head">
+            <svg class="icon sm fold-chevron"><use href="#ic-chevron"/></svg>
+            <span class="fold-title">射频障碍</span>
+            <span id="rf-wall-badge" class="fold-badge">0 处</span>
+          </summary>
+          <div class="fold-body">
+            <div class="rf-wall-controls">
+              <label class="toggle-control"><input id="show-walls" type="checkbox">显示射频障碍</label>
+              <button type="button" id="add-wall" class="outline"><svg class="icon sm"><use href="#ic-plus"/></svg>手工障碍</button>
+            </div>
+            <p id="wall-summary" class="panel-intro"></p>
+            <details id="wall-details" class="rf-subfold"><summary>查看障碍列表</summary><div id="wall-list"></div></details>
+          </div>
+        </details>
+      </section>
     </aside>
   </main>
 
-<dialog id="photo-view" class="photo-view">
-  <div class="dialog-head"><h2 id="photo-view-name">现场照片</h2><form method="dialog"><button aria-label="关闭照片" type="submit">关闭</button></form></div>
-  <img id="photo-full" alt="">
-</dialog>
-<dialog id="radio-dialog" class="editor-dialog">
-  <form id="radio-form">
-    <div class="dialog-head"><h2 id="radio-title">AP 射频参数</h2><button type="button" data-close="radio-dialog">关闭</button></div>
-    <div class="rf-grid dialog-grid">
-      <div class="field"><label for="radio-model">确切型号</label><input id="radio-model" maxlength="72" placeholder="厂商与型号"></div>
-      <div class="field"><label for="radio-height">AP 高度 m</label><input id="radio-height" type="number" min="0.2" max="20" step="any" placeholder="使用模型默认值"></div>
-      <div class="field"><label for="radio-band">配置频段</label><select id="radio-band"><option value="2.4">2.4 GHz</option><option value="5">5 GHz</option><option value="6">6 GHz</option></select></div>
-      <label class="toggle-control"><input type="checkbox" id="radio-on">此 AP 启用该频段</label>
-      <div class="field"><label for="radio-frequency">传播频率 MHz</label><input id="radio-frequency" type="number" required step="1"></div>
-      <div class="field"><label for="radio-channel-mode">信道规划</label><select id="radio-channel-mode"><option value="auto">自动规划</option><option value="manual">手动设置</option></select></div>
-      <div class="risk-channel-grid radio-channel-full" data-channel-fields="radio-channel"></div>
-      <div class="field"><label for="radio-status">参数状态</label><select id="radio-status"><option value="assumed">规划假设</option><option value="confirmed">已核对工作设置</option></select></div>
-      <div class="field"><label for="radio-mode">功率输入方式</label><select id="radio-mode"><option value="eirp">直接填 EIRP</option><option value="conducted">发射功率 + 增益 − 馈线损耗</option></select></div>
-      <div class="field"><label for="radio-max">厂商最大射频输出 dBm</label><input id="radio-max" type="number" min="0" max="60" step="any" placeholder="供参考"></div>
-      <div id="eirp-field" class="field"><label for="radio-eirp">工作 EIRP dBm</label><input id="radio-eirp" type="number" min="-30" max="65" step="any"></div>
-      <div class="field conducted" hidden><label for="radio-tx">射频输出 dBm</label><input id="radio-tx" type="number" min="-30" max="60" step="any"></div>
-      <div class="field"><label for="radio-gain">天线增益 dBi</label><input id="radio-gain" type="number" min="-20" max="40" step="any"></div>
-      <div class="field conducted" hidden><label for="radio-feeder">馈线损耗 dB</label><input id="radio-feeder" type="number" min="0" max="40" step="any"></div>
-      <div class="field"><label for="radio-antenna">天线类型</label><input id="radio-antenna" maxlength="100" placeholder="如内置全向"></div>
-      <div class="field"><label for="radio-conditions">适用条件 / 备注</label><input id="radio-conditions" maxlength="360"></div>
-      <div class="field source-input"><label for="radio-source">资料来源 URL</label><input id="radio-source" type="url" maxlength="500" placeholder="官方数据表链接"></div>
-    </div>
-    <div id="radio-sources"></div>
-    <p id="radio-summary" class="selection-detail"></p>
-    <p class="panel-intro">本版以等效全向估算。方向图、区域限制和实际发射设置需按现场条件复核。</p>
-    <div class="form-actions"><button type="submit" class="primary">应用 AP 参数</button></div>
-  </form>
-</dialog>
-<dialog id="rf-settings" class="editor-dialog">
-  <form id="settings-form">
-    <div class="dialog-head"><h2>传播模型设置</h2><button type="button" data-close="rf-settings">关闭</button></div>
-    <div class="rf-grid dialog-grid">
-      <div class="field"><label for="model-exponent">距离指数 n</label><input id="model-exponent" required type="number" min="1" max="6" step="any"></div>
-      <div class="field"><label for="model-scale">轴网换算 m/像素</label><input id="model-scale" required type="number" min=".001" max="5" step="any"></div>
-      <div class="field"><label for="model-rx-height">终端高度 m</label><input id="model-rx-height" required type="number" min=".2" max="20" step="any"></div>
-      <div class="field"><label for="model-ap-height">假设 AP 高度 m</label><input id="model-ap-height" required type="number" min=".2" max="20" step="any"></div>
-      <div class="field"><label for="model-rx-gain">终端增益 dBi</label><input id="model-rx-gain" required type="number" min="-20" max="40" step="any"></div>
-      <div class="field"><label for="model-breaks">五个色阶分界 dBm（逗号分隔）</label><input id="model-breaks" required maxlength="70"></div>
-      <div class="field"><label for="unknown-24">未知障碍 2.4 GHz 损耗 dB</label><input id="unknown-24" required type="number" min="0" max="80" step="any"></div>
-      <div class="field"><label for="unknown-5">未知障碍 5 GHz 损耗 dB</label><input id="unknown-5" required type="number" min="0" max="80" step="any"></div>
-      <div class="field"><label for="unknown-6">未知障碍 6 GHz 损耗 dB</label><input id="unknown-6" required type="number" min="0" max="80" step="any"></div>
-    </div>
-    <p class="panel-intro">未知墙材采用可调整的场景假设。色阶固定，便于比较不同布点。预测基于 1 米自由空间基准、距离衰减和逐障碍附加损耗。</p>
-    <p class="panel-intro reference-links" id="rf-references"></p><p id="model-error" class="selection-detail" role="status"></p>
-    <div class="form-actions"><button type="submit" class="primary">应用模型设置</button></div>
-  </form>
-</dialog>
-<dialog id="wall-dialog" class="editor-dialog">
-  <form id="wall-form">
-    <div class="dialog-head"><h2>墙体与门洞</h2><button type="button" data-close="wall-dialog">关闭</button></div>
-    <div class="rf-grid dialog-grid">
-      <div class="field"><label for="wall-name">名称</label><input id="wall-name" required maxlength="64"></div>
-      <div class="field"><label for="wall-material">材料或门洞状态</label><select id="wall-material"></select></div>
-      <div class="field"><label for="wall-thickness">厚度 cm（记录）</label><input id="wall-thickness" type="number" min="0.1" max="500" step="any"></div>
-      <div class="field"><label for="wall-status">确认状态</label><select id="wall-status"><option value="assumed">规划假设</option><option value="confirmed">现场已核对</option></select></div>
-      <div class="field"><label for="wall-24">2.4 GHz 衰减 dB</label><input id="wall-24" type="number" min="0" max="80" step="any"></div>
-      <div class="field"><label for="wall-5">5 GHz 衰减 dB</label><input id="wall-5" type="number" min="0" max="80" step="any"></div>
-      <div class="field"><label for="wall-6">6 GHz 衰减 dB</label><input id="wall-6" type="number" min="0" max="80" step="any"></div>
-      <div class="field"><label for="wall-note">备注</label><input id="wall-note" maxlength="360"></div>
-      <div class="field source-input"><label for="wall-source">资料来源 URL</label><input id="wall-source" type="url" maxlength="500"></div>
-    </div>
-    <p id="wall-loss-summary" class="selection-detail"></p>
-    <p class="panel-intro">留空时使用材料参考值或未知障碍假设。厚度作为现场记录，计算使用上方 dB 值。</p>
-    <div class="form-actions"><button type="submit" class="primary">应用障碍</button><button type="button" id="reshape-wall">重画位置</button><button type="button" id="delete-wall" class="danger">删除障碍</button></div>
-  </form>
-</dialog>
-<dialog id="component-library-dialog" class="editor-dialog" aria-labelledby="component-library-title">
-  <div class="dialog-head"><h2 id="component-library-title">平面图组件</h2><button type="button" data-close="component-library-dialog">关闭</button></div>
-  <div class="component-catalog-controls">
-    <label for="component-add-type">组件类型</label>
-    <select id="component-add-type"></select>
-    <button type="button" id="place-component" class="primary">在图上放置</button>
-    <label for="component-search">查找本图组件</label>
-    <input id="component-search" type="search">
-  </div>
-  <div id="component-list" aria-label="本图组件"></div>
-</dialog>
-<dialog id="component-dialog" class="editor-dialog" aria-labelledby="component-title">
-  <form id="component-form">
-    <div class="dialog-head"><h2 id="component-title">组件属性</h2><button type="button" data-close="component-dialog">关闭</button></div>
-    <div class="rf-grid dialog-grid">
-      <div class="field"><label for="component-name">名称</label><input id="component-name" required maxlength="64"></div>
-      <div class="field"><label for="component-type">类型</label><select id="component-type"></select></div>
-      <div class="field"><label for="component-status">确认状态</label><select id="component-status"><option value="assumed">待确认</option><option value="confirmed">已核对</option></select></div>
-      <div class="field"><label for="component-evidence">图纸或现场依据</label><input id="component-evidence" maxlength="400"></div>
-    </div>
-    <div id="component-fields" class="rf-grid dialog-grid"></div>
-    <p id="component-scale-note" class="panel-intro"></p>
-    <p id="component-model-note" class="panel-intro"></p>
-    <p id="component-error" class="selection-detail" role="status"></p>
+  <dialog id="photo-view" class="photo-view">
+    <div class="dialog-head"><h2 id="photo-view-name">现场照片</h2><form method="dialog"><button class="icon-btn" aria-label="关闭照片" type="submit"><svg class="icon"><use href="#ic-close"/></svg></button></form></div>
+    <img id="photo-full" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="">
+  </dialog>
+
+  <dialog id="radio-dialog" class="editor-dialog">
+    <form id="radio-form">
+      <div class="dialog-head"><h2 id="radio-title">AP 射频参数</h2><button type="button" class="icon-btn" data-close="radio-dialog" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></div>
+      <div class="dialog-body">
+        <div class="rf-grid dialog-grid">
+          <div class="field"><label for="radio-model">确切型号</label><input id="radio-model" maxlength="72" placeholder="厂商与型号"></div>
+          <div class="field"><label for="radio-height">AP 高度 (m)</label><input id="radio-height" type="number" min="0.2" max="20" step="any" placeholder="使用模型默认值"></div>
+          <div class="field"><label for="radio-band">配置频段</label><select id="radio-band"><option value="2.4">2.4 GHz</option><option value="5">5 GHz</option><option value="6">6 GHz</option></select></div>
+          <label class="toggle-control"><input type="checkbox" id="radio-on">此 AP 启用该频段</label>
+          <div class="field"><label for="radio-frequency">传播频率 (MHz)</label><input id="radio-frequency" type="number" required step="1"></div>
+          <div class="field"><label for="radio-channel-mode">信道规划</label><select id="radio-channel-mode"><option value="auto">自动规划</option><option value="manual">手动设置</option></select></div>
+          <div class="risk-channel-grid radio-channel-full" data-channel-fields="radio-channel"></div>
+          <div class="field"><label for="radio-status">参数状态</label><select id="radio-status"><option value="assumed">规划假设</option><option value="confirmed">已核对工作设置</option></select></div>
+          <div class="field"><label for="radio-mode">功率输入方式</label><select id="radio-mode"><option value="eirp">直接填 EIRP</option><option value="conducted">发射功率 + 增益 − 馈线损耗</option></select></div>
+          <div class="field"><label for="radio-max">厂商最大射频输出 (dBm)</label><input id="radio-max" type="number" min="0" max="60" step="any" placeholder="供参考"></div>
+          <div id="eirp-field" class="field"><label for="radio-eirp">工作 EIRP (dBm)</label><input id="radio-eirp" type="number" min="-30" max="65" step="any"></div>
+          <div class="field conducted" hidden><label for="radio-tx">射频输出 (dBm)</label><input id="radio-tx" type="number" min="-30" max="60" step="any"></div>
+          <div class="field"><label for="radio-gain">天线增益 (dBi)</label><input id="radio-gain" type="number" min="-20" max="40" step="any"></div>
+          <div class="field conducted" hidden><label for="radio-feeder">馈线损耗 (dB)</label><input id="radio-feeder" type="number" min="0" max="40" step="any"></div>
+          <div class="field"><label for="radio-antenna">天线类型</label><input id="radio-antenna" maxlength="100" placeholder="如内置全向"></div>
+          <div class="field"><label for="radio-conditions">适用条件 / 备注</label><input id="radio-conditions" maxlength="360"></div>
+          <div class="field source-input"><label for="radio-source">资料来源 URL</label><input id="radio-source" type="url" maxlength="500" placeholder="官方数据表链接"></div>
+        </div>
+        <div id="radio-sources"></div>
+        <p id="radio-summary" class="selection-detail"></p>
+        <p class="panel-intro">本版以等效全向估算。方向图、区域限制和实际发射设置需按现场条件复核。</p>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="outline" data-close="radio-dialog">取消</button>
+        <button type="submit" class="primary">应用 AP 参数</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rf-settings" class="editor-dialog">
+    <form id="settings-form">
+      <div class="dialog-head"><h2>传播模型设置</h2><button type="button" class="icon-btn" data-close="rf-settings" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></div>
+      <div class="dialog-body">
+        <div class="rf-grid dialog-grid">
+          <div class="field"><label for="model-exponent">距离指数 n</label><input id="model-exponent" required type="number" min="1" max="6" step="any"></div>
+          <div class="field"><label for="model-scale">轴网换算 (m/像素)</label><input id="model-scale" required type="number" min=".001" max="5" step="any"></div>
+          <div class="field"><label for="model-rx-height">终端高度 (m)</label><input id="model-rx-height" required type="number" min=".2" max="20" step="any"></div>
+          <div class="field"><label for="model-ap-height">假设 AP 高度 (m)</label><input id="model-ap-height" required type="number" min=".2" max="20" step="any"></div>
+          <div class="field"><label for="model-rx-gain">终端增益 (dBi)</label><input id="model-rx-gain" required type="number" min="-20" max="40" step="any"></div>
+          <div class="field"><label for="model-breaks">五个色阶分界 dBm（逗号分隔）</label><input id="model-breaks" required maxlength="70"></div>
+          <div class="field"><label for="unknown-24">未知障碍 2.4 GHz 损耗 (dB)</label><input id="unknown-24" required type="number" min="0" max="80" step="any"></div>
+          <div class="field"><label for="unknown-5">未知障碍 5 GHz 损耗 (dB)</label><input id="unknown-5" required type="number" min="0" max="80" step="any"></div>
+          <div class="field"><label for="unknown-6">未知障碍 6 GHz 损耗 (dB)</label><input id="unknown-6" required type="number" min="0" max="80" step="any"></div>
+        </div>
+        <p class="panel-intro">未知墙材采用可调整的场景假设。色阶固定，便于比较不同布点。预测基于 1 米自由空间基准、距离衰减和逐障碍附加损耗。</p>
+        <p class="panel-intro reference-links" id="rf-references"></p>
+        <p id="model-error" class="selection-detail" role="status"></p>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="outline" data-close="rf-settings">取消</button>
+        <button type="submit" class="primary">应用模型设置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="wall-dialog" class="editor-dialog">
+    <form id="wall-form">
+      <div class="dialog-head"><h2>墙体与门洞</h2><button type="button" class="icon-btn" data-close="wall-dialog" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></div>
+      <div class="dialog-body">
+        <div class="rf-grid dialog-grid">
+          <div class="field"><label for="wall-name">名称</label><input id="wall-name" required maxlength="64"></div>
+          <div class="field"><label for="wall-material">材料或门洞状态</label><select id="wall-material"></select></div>
+          <div class="field"><label for="wall-thickness">厚度 cm（记录）</label><input id="wall-thickness" type="number" min="0.1" max="500" step="any"></div>
+          <div class="field"><label for="wall-status">确认状态</label><select id="wall-status"><option value="assumed">规划假设</option><option value="confirmed">现场已核对</option></select></div>
+          <div class="field"><label for="wall-24">2.4 GHz 衰减 (dB)</label><input id="wall-24" type="number" min="0" max="80" step="any"></div>
+          <div class="field"><label for="wall-5">5 GHz 衰减 (dB)</label><input id="wall-5" type="number" min="0" max="80" step="any"></div>
+          <div class="field"><label for="wall-6">6 GHz 衰减 (dB)</label><input id="wall-6" type="number" min="0" max="80" step="any"></div>
+          <div class="field"><label for="wall-note">备注</label><input id="wall-note" maxlength="360"></div>
+          <div class="field source-input"><label for="wall-source">资料来源 URL</label><input id="wall-source" type="url" maxlength="500"></div>
+        </div>
+        <p id="wall-loss-summary" class="selection-detail"></p>
+        <p class="panel-intro">留空时使用材料参考值或未知障碍假设。厚度作为现场记录，计算使用上方 dB 值。</p>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="delete-wall" class="danger">删除障碍</button>
+        <button type="button" id="reshape-wall" class="outline">重画位置</button>
+        <button type="submit" class="primary">应用障碍</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="component-dialog" class="editor-dialog" aria-labelledby="component-title">
+    <form id="component-form">
+      <div class="dialog-head"><h2 id="component-title">组件属性</h2><button type="button" class="icon-btn" data-close="component-dialog" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></div>
+      <div class="dialog-body">
+        <div class="rf-grid dialog-grid">
+          <div class="field"><label for="component-name">名称</label><input id="component-name" required maxlength="64"></div>
+          <div class="field"><label for="component-type">类型</label><select id="component-type"></select></div>
+          <div class="field"><label for="component-status">确认状态</label><select id="component-status"><option value="assumed">待确认</option><option value="confirmed">已核对</option></select></div>
+          <div class="field"><label for="component-evidence">图纸或现场依据</label><input id="component-evidence" maxlength="400"></div>
+        </div>
+        <div id="component-fields" class="rf-grid dialog-grid"></div>
+        <p id="component-scale-note" class="panel-intro"></p>
+        <p id="component-model-note" class="panel-intro"></p>
+        <p id="component-error" class="selection-detail" role="status"></p>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="delete-component" class="danger">删除组件</button>
+        <button type="button" id="reshape-component" class="outline">重画位置</button>
+        <button type="button" id="duplicate-component" class="outline" hidden>复制摆放</button>
+        <button type="submit" class="primary">应用组件</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="import-review" class="editor-dialog">
+    <div class="dialog-head"><h2>确认导入</h2><form method="dialog"><button type="submit" class="icon-btn" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></form></div>
+    <div id="import-preview" class="import-preview"></div>
     <div class="form-actions">
-      <button type="submit" class="primary">应用组件</button>
-      <button type="button" id="reshape-component">重画位置</button>
-      <button type="button" id="duplicate-component" hidden>复制摆放</button>
-      <button type="button" id="delete-component" class="danger">删除组件</button>
+      <form method="dialog"><button type="submit" class="outline">取消</button></form>
+      <button type="button" id="apply-import" class="primary">应用导入</button>
     </div>
-  </form>
-</dialog>
-<dialog id="import-review" class="editor-dialog">
-  <div class="dialog-head"><h2>确认导入</h2><form method="dialog"><button type="submit">取消</button></form></div>
-  <div id="import-preview" class="import-preview"></div>
-  <button type="button" id="apply-import" class="primary">应用导入</button>
-</dialog>
+  </dialog>
 
   <dialog id="scale-dialog" class="editor-dialog" aria-labelledby="scale-heading">
     <form id="scale-form">
-      <header class="dialog-head"><h2 id="scale-heading">校准图纸比例</h2></header>
-      <div class="field"><label for="scale-metres">两点实际距离（米）</label>
-        <input id="scale-metres" type="number" min="0.01" step="any" required autofocus></div>
-      <p id="scale-error" class="selection-detail" role="status"></p>
-      <footer class="form-actions"><button id="scale-cancel" type="button">取消</button>
-        <button type="submit" class="primary">应用比例</button></footer>
+      <header class="dialog-head"><h2 id="scale-heading">校准图纸比例</h2><button type="button" class="icon-btn" data-close="scale-dialog" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></header>
+      <div class="dialog-body">
+        <div class="field"><label for="scale-metres">两点实际距离 (m)</label>
+          <input id="scale-metres" type="number" min="0.01" step="any" required autofocus></div>
+        <p id="scale-error" class="selection-detail" role="status"></p>
+      </div>
+      <footer class="form-actions">
+        <button id="scale-cancel" type="button" class="outline">取消</button>
+        <button type="submit" class="primary">应用比例</button>
+      </footer>
     </form>
   </dialog>
+
   <dialog id="bulk-dialog" class="editor-dialog" aria-labelledby="bulk-title">
     <form id="bulk-form" novalidate>
       <header class="dialog-head">
         <h2 id="bulk-title">批量编辑</h2>
-        <button id="bulk-cancel" type="button">取消</button>
+        <button id="bulk-cancel" type="button" class="icon-btn" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button>
       </header>
       <p id="bulk-targets"></p>
       <div class="bulk-body">
@@ -991,7 +1567,7 @@ dd { margin-left: 0; color: var(--muted); }
             <div class="field"><label for="bulk-height-action">安装高度</label><select id="bulk-height-action">
               <option value="">保持现有</option><option value="default" id="bulk-height-default">使用工程默认高度</option><option value="set">统一高度</option>
             </select></div>
-            <div class="field" id="bulk-height-set" hidden><label for="bulk-height">统一高度 m</label><input id="bulk-height" type="number" min="0.2" max="20" step="any" disabled></div>
+            <div class="field" id="bulk-height-set" hidden><label for="bulk-height">统一高度 (m)</label><input id="bulk-height" type="number" min="0.2" max="20" step="any" disabled></div>
           </div>
           <div id="bulk-preset-fields" hidden>
             <div class="rf-grid bulk-grid">
@@ -1026,20 +1602,24 @@ dd { margin-left: 0; color: var(--muted); }
       </footer>
     </form>
   </dialog>
+
   <dialog id="bulk-delete-dialog" class="editor-dialog" aria-labelledby="bulk-delete-title" aria-describedby="bulk-delete-description">
     <form method="dialog">
-      <header class="dialog-head"><h2 id="bulk-delete-title">确认批量删除</h2></header>
-      <p id="bulk-delete-description"></p>
-      <p id="bulk-delete-links" class="selection-detail" hidden>保留布线的端点会留在原位置。</p>
+      <header class="dialog-head"><h2 id="bulk-delete-title">确认批量删除</h2><button type="submit" class="icon-btn" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></header>
+      <div class="dialog-body">
+        <p id="bulk-delete-description"></p>
+        <p id="bulk-delete-links" class="selection-detail" hidden>保留布线的端点会留在原位置。</p>
+      </div>
       <footer class="form-actions">
         <button id="bulk-delete-cancel" type="submit" class="outline" autofocus>取消</button>
         <button id="bulk-delete-confirm" type="button">确认删除</button>
       </footer>
     </form>
   </dialog>
+
   <dialog id="risk-trial-dialog" class="rf-dialog risk-dialog" aria-labelledby="risk-trial-title">
     <form id="risk-trial-form">
-      <header><h2 id="risk-trial-title">临时信道试算</h2><button type="button" class="outline" data-close-risk="risk-trial-dialog">关闭</button></header>
+      <header><h2 id="risk-trial-title">临时信道试算</h2><button type="button" class="icon-btn" data-close-risk="risk-trial-dialog" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></header>
       <div class="rf-dialog-body">
         <p class="panel-intro">候选参数只用于预警试算，可给同一频段的多台 AP 分别设定。</p>
         <div class="rf-grid">
@@ -1049,61 +1629,74 @@ dd { margin-left: 0; color: var(--muted); }
         <div class="risk-channel-grid" data-channel-fields="risk-trial"></div>
         <p id="risk-trial-error" class="rf-summary" role="status"></p>
       </div>
-      <footer class="form-actions"><button type="submit" class="primary">应用试算</button><button type="button" class="outline" id="risk-remove-trial">清除该 AP 试算</button></footer>
+      <footer class="form-actions">
+        <button type="button" class="outline" id="risk-remove-trial">清除该 AP 试算</button>
+        <button type="submit" class="primary">应用试算</button>
+      </footer>
     </form>
   </dialog>
+
   <dialog id="risk-neighbor-dialog" class="rf-dialog risk-dialog" aria-labelledby="risk-neighbor-title">
     <form id="risk-neighbor-form">
-      <header><h2 id="risk-neighbor-title">周边 AP</h2><button type="button" class="outline" data-close-risk="risk-neighbor-dialog">关闭</button></header>
+      <header><h2 id="risk-neighbor-title">周边 AP</h2><button type="button" class="icon-btn" data-close-risk="risk-neighbor-dialog" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></header>
       <div class="rf-dialog-body">
         <div class="rf-grid">
           <div class="field"><label for="risk-neighbor-name">名称</label><input id="risk-neighbor-name" maxlength="72" required></div>
           <div class="field"><label for="risk-neighbor-band">频段</label><select id="risk-neighbor-band" data-risk-bands></select></div>
           <div class="field"><label for="risk-neighbor-location">发射位置</label><select id="risk-neighbor-location"><option value="sameFloor">本图同层</option><option value="otherFloor">其他楼层</option><option value="outside">楼外</option></select></div>
-          <div class="field"><label for="risk-neighbor-eirp">工作 EIRP · dBm</label><input id="risk-neighbor-eirp" type="number" min="-30" max="65" step="any"></div>
+          <div class="field"><label for="risk-neighbor-eirp">工作 EIRP (dBm)</label><input id="risk-neighbor-eirp" type="number" min="-30" max="65" step="any"></div>
         </div>
         <div class="risk-channel-grid" data-channel-fields="risk-neighbor"></div>
         <div class="rf-grid">
           <div class="field"><label for="risk-neighbor-x">图纸坐标 X</label><input id="risk-neighbor-x" type="number" min="-5000" max="5000" step="any" required></div>
           <div class="field"><label for="risk-neighbor-y">图纸坐标 Y</label><input id="risk-neighbor-y" type="number" min="-5000" max="5000" step="any" required></div>
-          <div class="field"><label for="risk-neighbor-height">离本层地面 · m</label><input id="risk-neighbor-height" type="number" min=".2" max="40" step="any"></div>
-          <div class="field" id="risk-offset-box" hidden><label for="risk-neighbor-offset">地面相对本层的高差 · m</label><input id="risk-neighbor-offset" type="number" min="-100" max="100" step="any" placeholder="楼下填负值"></div>
-          <div class="field" id="risk-path-box" hidden><label id="risk-path-label" for="risk-neighbor-path">额外路径损耗 · dB</label><input id="risk-neighbor-path" type="number" min="0" max="150" step="any"></div>
+          <div class="field"><label for="risk-neighbor-height">离本层地面 (m)</label><input id="risk-neighbor-height" type="number" min=".2" max="40" step="any"></div>
+          <div class="field" id="risk-offset-box" hidden><label for="risk-neighbor-offset">地面相对本层的高差 (m)</label><input id="risk-neighbor-offset" type="number" min="-100" max="100" step="any" placeholder="楼下填负值"></div>
+          <div class="field" id="risk-path-box" hidden><label id="risk-path-label" for="risk-neighbor-path">额外路径损耗 (dB)</label><input id="risk-neighbor-path" type="number" min="0" max="150" step="any"></div>
         </div>
         <div class="field"><label for="risk-neighbor-note">位置、功率或路径损耗依据</label><textarea id="risk-neighbor-note" maxlength="360" rows="2"></textarea></div>
         <p class="panel-intro">缺少输入时保留记录并标为待评估。频段与信道需按现场允许的配置填写。</p>
         <p id="risk-neighbor-error" class="rf-summary" role="status"></p>
       </div>
-      <footer class="form-actions"><button type="submit" class="primary">保存周边 AP</button><button type="button" class="danger" id="risk-delete-neighbor" hidden>删除周边 AP</button></footer>
+      <footer class="form-actions">
+        <button type="button" class="danger danger-push" id="risk-delete-neighbor" hidden>删除周边 AP</button>
+        <button type="submit" class="primary">保存周边 AP</button>
+      </footer>
     </form>
   </dialog>
+
   <dialog id="risk-survey-dialog" class="rf-dialog risk-dialog" aria-labelledby="risk-survey-title">
     <form id="risk-survey-form">
-      <header><h2 id="risk-survey-title">周边 AP 实测点</h2><button type="button" class="outline" data-close-risk="risk-survey-dialog">关闭</button></header>
+      <header><h2 id="risk-survey-title">周边 AP 实测点</h2><button type="button" class="icon-btn" data-close-risk="risk-survey-dialog" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></header>
       <div class="rf-dialog-body">
         <div class="field"><label for="risk-survey-name">测点名称</label><input id="risk-survey-name" maxlength="72" required></div>
         <p class="panel-intro" id="risk-survey-coords"></p>
         <div id="risk-survey-rows"></div>
-        <button type="button" class="outline" id="risk-add-reading">＋ 添加一条信号</button>
+        <button type="button" class="outline" id="risk-add-reading"><svg class="icon sm"><use href="#ic-plus"/></svg>添加一条信号</button>
         <p id="risk-survey-error" class="rf-summary" role="status"></p>
       </div>
-      <footer class="form-actions"><button type="submit" class="primary">保存测点</button><button type="button" class="danger" id="risk-delete-survey" hidden>删除测点</button></footer>
+      <footer class="form-actions">
+        <button type="button" class="danger danger-push" id="risk-delete-survey" hidden>删除测点</button>
+        <button type="submit" class="primary">保存测点</button>
+      </footer>
     </form>
   </dialog>
+
   <dialog id="help">
-    <div class="dialog-head"><h2>使用说明</h2><form method="dialog"><button aria-label="关闭" type="submit">关闭</button></form></div>
+    <div class="dialog-head"><h2>使用说明</h2><form method="dialog"><button class="icon-btn" aria-label="关闭" type="submit"><svg class="icon"><use href="#ic-close"/></svg></button></form></div>
     <dl>
-      <dt>放置与移动 AP</dt><dd>选“放置 AP”后点击图面。切回“选择”后拖动点位，在对象栏修改名称、型号和备注。</dd>
-      <dt>绘制与编辑布线</dt><dd>选“绘制布线”后依次点击起点、转折点和终点，按 Enter 或点“完成布线”。Shift 可约束新线段为水平或垂直。点击 AP 可让线端跟随该 AP。</dd>
+      <dt>放置与移动 AP</dt><dd>选“AP”后点击图面。切回“选择”后拖动点位，在对象栏修改名称、型号和备注。</dd>
+      <dt>绘制与编辑布线</dt><dd>选“布线”后依次点击起点、转折点和终点，按 Enter 或点“完成布线”。Shift 可约束新线段为水平或垂直。点击 AP 可让线端跟随该 AP。</dd>
       <dt>调整线路</dt><dd>选中布线后拖动控制点，或在选中的控制点后插点。将首尾点拖到 AP 上可建立关联。</dd>
       <dt>缩放和平移</dt><dd>滚轮缩放，选择“平移”后拖拽，或按住空格拖拽。按 0 回到初始视图。</dd>
-      <dt>批量编辑</dt><dd>添加 AP 或布线后，点选图面或列表中的对象可打开属性卡片。勾选列表复选框，或在选择模式下按 Ctrl / ⌘ 点击图面对象，可增减复选。普通单击对象会清空复选并打开它的属性卡片。点击“批量编辑”统一属性，空白字段保留原值。也可在卡片内删除所选对象，删除前会再次确认。</dd>
-      <dt>现场照片</dt><dd>选“照片点”后点击图面，再从照片栏添加照片。点击照片缩略图放大查看。通过“选择”拖动点位，或在照片栏收起。</dd>
-      <dt>覆盖预测</dt><dd>打开“热力图”，选择 AP 的品牌和型号即可显示预测。可在“配置射频”里修改工作功率、频段与安装高度。可编辑墙体、门洞和材料损耗。点位读数会列出主要损耗，图例显示预测下行信号和门限。</dd>
-      <dt>干扰预警</dt><dd>在“热力图”中独立打开“干扰预警”。已有的覆盖预测与功率预设照常使用。工作信道按每个频段录入，选“试算信道”可临时比较方案，退出后恢复正式参数。通过“周边 AP 与实测点”在图上标记来源。</dd>
+      <dt>组件库与待确认检查</dt><dd>点击左侧“组件”展开可视化组件库，选择墙、门、窗、柱、固定设施或家具卡片直接放置。在“图层”中可开启“高亮待确认组件”快速定位待核对的墙体和开口。</dd>
+      <dt>批量编辑</dt><dd>添加 AP 或布线后，点选图面或列表中的对象可打开属性卡片。勾选列表复选框，或在选择模式下按 Ctrl / ⌘ 点击图面对象，可增减复选。普通单击对象会清空复选并打开它的属性卡片。点击“批量编辑”统一属性，空白字段保留原值。</dd>
+      <dt>现场照片</dt><dd>选“照片点”后点击图面，再从右侧照片栏添加照片。点击照片缩略图放大查看。通过“选择”拖动点位，或在照片栏收起。</dd>
+      <dt>覆盖预测</dt><dd>打开“射频”面板，选择 AP 的品牌和型号即可显示预测。可在“配置射频”里修改工作功率、频段与安装高度。可编辑墙体、门洞和材料损耗。点位读数会列出主要损耗，图例显示预测下行信号和门限。</dd>
+      <dt>干扰预警</dt><dd>在“射频”中展开“干扰预警”。已有的覆盖预测与功率预设照常使用。工作信道按每个频段录入，选“试算信道”可临时比较方案，退出后恢复正式参数。通过“周边 AP 与实测点”在图上标记来源。</dd>
       <dt>自动信道</dt><dd>放置项目 AP 后，默认采用 5 GHz 的通用室内规划功率。可在“自动信道规划”切换项目频段。自动模式按已知射频环境分配 20 MHz 信道，近距强信号或冲突会自动打开预警图层。已有手动信道可继续批量修改，也可切回自动。</dd>
       <dt>Agent 编辑</dt><dd>工程 JSON 的 AP 射频可用 <code>channelMode</code> 选 <code>auto</code> 或 <code>manual</code>。手动模式填写 <code>primaryChannel</code>、<code>widthMHz</code> 和可选的 <code>centerChannel</code>。项目频段在 <code>interferenceSettings.bandMode</code> 设置为 <code>5</code>、<code>2.4</code> 或 <code>dual</code>。保存后可在 <code>neighborAps</code> 和 <code>surveyPoints</code> 延续编辑。坐标使用原图像素，测量时间带时区。</dd>
-      <dt>保存与协作</dt><dd>下载可编辑 HTML 可带走压缩照片与工程。工程 JSON 带照片的引用，便于 Codex 编辑点位和 AP 数据。若需提供设备参数，可在热力图栏导出 AP 参数 JSON，更新后通过“导入工程”确认差异。旧版可编辑 HTML 也可以直接导入。</dd>
+      <dt>保存与协作</dt><dd>下载可编辑 HTML 可带走压缩照片与工程。工程 JSON 带照片的引用，便于编辑点位和 AP 数据。若需提供设备参数，可在射频栏导出 AP 参数 JSON，更新后通过“导入工程”确认差异。旧版可编辑 HTML 也可以直接导入。</dd>
     </dl>
   </dialog>
   <div id="toast" role="status" hidden></div>
@@ -1881,7 +2474,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const identity = {schemaVersion: 5, planId: FloorLayout.id, coordinateSystem: "source-image-pixels"};
   const {frame,bounds} = FloorLayout;
   const bridge = () => parent.APDesigner;
-  const viewOptions = ["axes","labels","furniture","components","aps","wires","photos","walls"];
+  const viewOptions = ["axes","labels","furniture","components","aps","wires","photos","walls","review"];
   let pointsToCalibrate = [];
   $("floor-title").textContent = $("sheet-title").textContent = FloorLayout.name;
   const modes = {
@@ -2157,11 +2750,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("ap-layer").replaceChildren(...project.aps.map((ap) => {
       const group = svg("g", {"data-object": ap.id, "data-object-type": "ap", class:selectionState("ap",ap.id) ? "ap-highlight" : "", transform: "translate(" + ap.x + " " + ap.y + ")"});
       const left = ap.x > 853;
-      group.append(svg("title", {}, ap.name), svg("circle", {class: "ap-hit", r: 10}),
-        ...(selectionState("ap",ap.id) ? [svg("circle", {class: "ap-ring", r: 10})] : []),
-        svg("circle", {class: "ap-dot", r: 6.5}),
+      group.append(svg("title", {}, ap.name), svg("circle", {class: "ap-hit", r: 10.5}),
+        ...(selectionState("ap",ap.id) ? [svg("circle", {class: "ap-ring", r: 11})] : []),
+        svg("circle", {class: "ap-halo", r: 8.1}),
+        svg("circle", {class: "ap-dot", r: 6.4}),
         svg("path", {class: "ap-mark", d: "M-3.5 -1.7Q0 -4.8 3.5 -1.7M-2.4 0Q0 -2 2.4 0M-1.1 1.5Q0 .5 1.1 1.5M0 3h.1"}),
-        svg("text", {class: "ap-label", x: left ? -8 : 8, y: -6.5, "text-anchor": left ? "end" : "start"}, ap.name));
+        svg("text", {class: "ap-label", x: left ? -10 : 10, y: -7.5, "text-anchor": left ? "end" : "start"}, ap.name));
       return group;
     }));
   }
@@ -2285,12 +2879,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderScale() {
     const control=$("scale-calibrate");
-    control.textContent=project.scaleCalibrated?(project.scaleReference?"比例估算":"比例校准"):"比例待校准";
+    control.textContent=project.scaleCalibrated?(project.scaleReference?"比例估算":"比例已校准"):"比例待校准";
     control.title=project.scaleReference||"用图上的两点校准实际距离";
     control.classList.toggle("scale-pending",!project.scaleCalibrated || !!project.scaleReference);
     const marks=$("calibration-points");
     marks.replaceChildren(...pointsToCalibrate.map(point=>svg("circle",{
-      cx:point.x,cy:point.y,r:4,fill:"#087566",stroke:"white","stroke-width":1.8
+      cx:point.x,cy:point.y,r:4,fill:"#2463eb",stroke:"white","stroke-width":1.8
     })));
     const layer=$("scale");
     if (!project.scaleCalibrated) { layer.replaceChildren(); return; }
@@ -2647,7 +3241,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.querySelectorAll("button[data-mode]").forEach((button) => button.addEventListener("click", () => { setMode(button.dataset.mode); map.focus({preventScroll: true}); }));
   $("vector-btn").addEventListener("click", () => { base = "vector"; updateBase(); });
   $("source-btn").addEventListener("click", () => { base = "source"; updateBase(); });
-  for (const id of ["show-axes", "show-labels", "show-furniture", "show-components", "show-aps", "show-wires"]) $(id).addEventListener("change", updateLayers);
+  for (const id of ["show-axes", "show-labels", "show-furniture", "show-components", "show-aps", "show-wires", "show-review"]) $(id).addEventListener("change", updateLayers);
   $("tab-overview").addEventListener("click", () => {setTab("overview");renderRf();});
   $("tab-objects").addEventListener("click", () => {setTab("objects");renderInspector();renderRf();});
   $("tab-photos").addEventListener("click", () => {setTab("photos");renderRf();});
@@ -2733,7 +3327,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const shortcuts = {v: "select", h: "pan", a: "ap", l: "wire", p:"photo"};
   document.addEventListener("keydown", (event) => {
-    if (event.defaultPrevented || event.isComposing || document.querySelector("dialog[open]") || pointer) return;
+    if (event.defaultPrevented || event.isComposing || document.querySelector("dialog[open]:not(.flyout)") || pointer) return;
+    if (event.key==="Escape" && $("component-library-dialog")?.open) {
+      event.preventDefault();
+      $("component-library-dialog").close();
+      return;
+    }
     if (event.key==="Escape" && activePairCoverage) {
       event.preventDefault();
       closePairCoverage();
@@ -3512,7 +4111,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("rf-show").disabled=$("sample-mode").disabled=!project.scaleCalibrated;
     $("rf-calibrate").hidden=project.scaleCalibrated;
     $("rf-add-ap").hidden=!project.scaleCalibrated || project.aps.length>0;
-    $("rf-quick").setAttribute("aria-pressed",String(!$("rf-panel").hidden));
     for (const option of $("rf-band").options) option.disabled=!ChannelPlanner.includesBand(project,option.value);
     $("rf-band").value=settings.band;
     $("rf-target").replaceChildren(new Option("最强 AP",""),...project.aps.map(ap=>new Option(ap.name,ap.id)));
@@ -3528,6 +4126,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const activeCount=losses=>[...losses.values()].filter(loss=>loss.db>0).length;
     $("wall-summary").textContent=bandLabel(settings.band)+" · "+activeCount(componentLosses)+
       " 个标准组件和 "+activeCount(manualLosses)+" 段手工障碍参与衰减";
+    if ($("rf-wall-badge")) $("rf-wall-badge").textContent=(activeCount(componentLosses)+activeCount(manualLosses))+" 处";
+    if ($("rf-radio-badge")) $("rf-radio-badge").textContent=project.aps.length+" 台";
     const obstacleRows=(items,losses,isComponent)=>items.map(wall=>{
       const loss=losses.get(wall.id);
       const button=element("button","","radio-row");
@@ -3592,7 +4192,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function appendExportLegend(drawing) {
-    drawing.querySelectorAll("#rf-wall-layer, #rf-sample-layer, #wall-draft, #component-draft, .component-hit, #photo-layer, #calibration-points")
+    drawing.querySelectorAll("#rf-wall-layer, #rf-sample-layer, #wall-draft, #component-draft, #component-review-layer, .component-hit, #photo-layer, #calibration-points")
       .forEach(layer=>layer.remove());
     const group=drawing.querySelector("#rf-heat-layer");
     if (!group?.querySelector("image")) { group?.remove(); return; }
@@ -3619,10 +4219,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function initRf() {
-    $("rf-quick").addEventListener("click",()=>{
-      if (mode!=="select" && mode!=="sample") setMode("select");
-      setTab("rf-panel"); renderRf();
-    });
     $("rf-show").addEventListener("change",event=>setRfSettings({visible:event.target.checked}));
     $("rf-band").addEventListener("change",event=>setRfSettings({band:event.target.value}));
     $("rf-target").addEventListener("change",event=>setRfSettings({apId:event.target.value}));
@@ -5402,7 +5998,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!path) return;
     const line={d:path,fill:"none","stroke-linecap":"round"};
     layer.append(svg("path",{...line,stroke:"#fff","stroke-width":3.1}),
-      svg("path",{...line,stroke:"#168779","stroke-width":1.55}));
+      svg("path",{...line,stroke:"#2463eb","stroke-width":1.55}));
   }
 
   function pairCoverageControl(key,origin) {
@@ -5444,7 +6040,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const x=frame.x+14, y=frame.y+frame.height-8;
     const legend=svg("g",{"aria-label":"双 AP 覆盖图例"});
     legend.append(svg("rect",{x,y:y-10,width:116,height:13,rx:3,fill:"#fff",stroke:"#d5dfe4"}),
-      svg("line",{x1:x+6,y1:y-3,x2:x+15,y2:y-3,stroke:"#168779","stroke-width":1.5}),
+      svg("line",{x1:x+6,y1:y-3,x2:x+15,y2:y-3,stroke:"#2463eb","stroke-width":1.5}),
       svg("text",{x:x+20,y:y-.5,fill:"#20323c","font-size":7.5},
         "双 AP 覆盖 ≥ "+dBm(project.rfSettings.threshold)));
     drawing.append(legend);
@@ -5506,6 +6102,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     list.hidden=!here.length;
     $("plan-alert-current").hidden=!here.length;
     const uniquePairs=new Set(all.map(alert=>JSON.stringify([alert.a.id,alert.b.id].sort())));
+    const riskBadge=$("risk-badge");
+    if (riskBadge) {
+      const visible=project.scaleCalibrated && project.interferenceSettings.visible;
+      riskBadge.textContent=here.length?here.length+" 处预警":(visible?"已开启":"未开启");
+      riskBadge.classList.toggle("warn",here.length>0);
+      riskBadge.classList.toggle("active",!here.length && visible);
+    }
     $("plan-alert").hidden=!focus;
     $("plan-alert-open").textContent=project.interferenceSettings.visible?"查看预警":"预警设置";
     if (focus) {
@@ -5526,6 +6129,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (project.interferenceSettings.visible && (focus.band!==project.rfSettings.band || project.rfSettings.apId))
       setRfSettings({band:focus.band,apId:""});
     renderRf();
+    $("interference-panel").open=true;
     $("interference-panel").scrollIntoView({block:"nearest",behavior:"instant"});
   }
 
@@ -5548,7 +6152,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setInput("plan-band-mode",cfg.bandMode);
     $("plan-band-6").checked=cfg.include6GHz;
     const label=cfg.bandMode==="dual"?"2.4 / 5 GHz":bandLabel(cfg.bandMode);
-    $("plan-band-summary").textContent="自动信道规划 · "+label+(cfg.include6GHz?" + 6 GHz":"");
+    $("plan-band-summary").textContent=label+(cfg.include6GHz?" + 6 GHz":"");
     for (const band of RfCore.bands) {
       const field=$("plan-pool-"+band.replace(".",""));
       if (document.activeElement!==field && field.dataset.saved!==project.interferenceSettings.channelPools[band].join(", ")) {

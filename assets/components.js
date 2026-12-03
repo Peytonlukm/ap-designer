@@ -84,8 +84,10 @@ function createComponentModel(catalog) {
   }
 
   function rfFields(row) {
+    const spec = types[row.type];
     const allowed = optionsFor(row);
-    const material = choice(row.material ?? allowed[0], allowed, "组件材质");
+    const defaultMat = spec.defaultMaterial && allowed.includes(spec.defaultMaterial) ? spec.defaultMaterial : allowed[0];
+    const material = choice(row.material ?? defaultMat, allowed, "组件材质");
     const losses = row.lossDb === undefined ? {} : row.lossDb;
     if (!losses || typeof losses !== "object" || Array.isArray(losses) || Object.keys(losses).some(b => !bands.includes(b)))
       throw new Error("衰减字段须使用 2.4、5、6 GHz。");
@@ -153,9 +155,10 @@ function createComponentModel(catalog) {
           if (typeof item.sourceDetail!=="boolean") throw new Error("保留原图线稿选项无效。");
           if (Object.hasOwn(row,"detailLines")) item.detailLines=facilityDetailLines(row.detailLines);
         }
-        if (item.type === "furniture.meeting") {
-          item.seats = row.seats ?? 8;
-          if (!Number.isInteger(item.seats) || item.seats < 2 || item.seats > 30) throw new Error("会议桌椅组须有 2 至 30 个座位。");
+        if (spec.seats) {
+          item.seats = row.seats ?? spec.seats.default;
+          if (!Number.isInteger(item.seats) || item.seats < spec.seats.min || item.seats > spec.seats.max)
+            throw new Error(spec.label + "须有 " + spec.seats.min + " 至 " + spec.seats.max + " 个座位。");
         }
       }
       return item;
