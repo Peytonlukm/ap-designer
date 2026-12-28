@@ -14,6 +14,138 @@ const model = vm.runInContext("ComponentModel",ctx);
 const editor = source("editor.html");
 const rfSource = editor.slice(editor.indexOf("const RfCore ="),editor.indexOf("\n})();",editor.indexOf("const RfCore ="))+6);
 const rf = vm.runInContext(rfSource+"\nRfCore",ctx);
+test("coverage scope distinguishes excluded and outside cells from signal samples", () => {
+  const withExclusions=vm.runInNewContext(rfSource+"\nRfCore",{
+    FloorLayout:{footprint:bounds,excluded:[[40,30,80,70]],metresPerPixel:.05}
+  });
+  assert.equal(withExclusions.coverageStatus({x:50,y:50}),"excluded");
+  assert.equal(withExclusions.coverageStatus({x:400,y:50}),"outside");
+  assert.equal(withExclusions.coverageStatus({x:100,y:50}),"sample");
+  assert.equal(withExclusions.inCoverage({x:50,y:50}),false);
+  assert.equal(withExclusions.inCoverage({x:100,y:50}),true);
+});
+
+function editorBlock(start, end) {
+  const from=editor.indexOf(start), to=editor.indexOf(end,from+start.length);
+  assert.ok(from>=0 && to>from,"editor test fixture boundaries");
+  return editor.slice(from,to);
+}
+
+const radioContext=vm.createContext({FloorLayout:{footprint:bounds,excluded:[],metresPerPixel:.05},
+  ApData:JSON.parse(source("ap-catalog.json")), structuredClone, URL, bandLabel:band=>band+" GHz"});
+for (const sourceBlock of [
+  rfSource,
+  editorBlock("const InterferenceCore =", "\n})();")+"\n})();",
+  editorBlock("const ChannelPlanner =", "\n})();")+"\n})();",
+  editorBlock("const ApCatalog =", "\n})();")+"\n})();",
+  editorBlock("  function plain(value, label)", "  function normalizeBreaks(value)"),
+  editorBlock("  function riskInteger(", "  function riskName("),
+  editorBlock("  const copyPowerInputs=", "  let apCopySourceId="),
+]) vm.runInContext(sourceBlock,radioContext);
+const copyApProperties=vm.runInContext("copyApProperties",radioContext);
+const normalizeRf=vm.runInContext("normalizeRf",radioContext);
+
+test("AP property copy keeps working power tuples and lets each target keep its channel", () => {
+  const sender={id:"source",name:"AP-A",type:"CW9172I",note:"现场",x:30,y:45,rf:normalizeRf({
+    presetId:"cisco-cw9172i", heightM:3.25, radios:{"5":{mode:"backoff",referenceDbm:18,backoffDb:4,
+      primaryChannel:149,widthMHz:80,centerChannel:155,channelMode:"manual"}},
+  })};
+  const targets=[36,44].map((channel,i)=>({id:"target"+i,name:"AP-"+i,type:"",note:"原备注",
+    x:50+i,y:70,rf:normalizeRf({radios:{"5":{enabled:true,eirpDbm:17,gainDbi:3,channelMode:"manual",
+      primaryChannel:channel,widthMHz:20}}})}));
+  const original=JSON.stringify(targets);
+  const selected=new Set(["radio"]);
+  const applied=targets.map(target=>copyApProperties(sender,target,selected));
+  for (const [index,target] of applied.entries()) {
+    assert.equal(target.rf.radios["5"].mode,"backoff");
+    assert.equal(target.rf.radios["5"].referenceDbm,18);
+    assert.equal(target.rf.radios["5"].backoffDb,4);
+    assert.equal(target.rf.radios["5"].primaryChannel,targets[index].rf.radios["5"].primaryChannel);
+    assert.equal(target.rf.radios["5"].widthMHz,20);
+    assert.equal(target.rf.radios["5"].channelMode,"manual");
+    assert.equal(target.name,targets[index].name);
+    assert.equal(target.id,targets[index].id);
+    assert.equal(target.x,targets[index].x);
+    assert.equal(target.note,targets[index].note);
+  }
+  const complete=copyApProperties(sender,targets[0],new Set(["model","height","radio","channel","note"]));
+  assert.equal(complete.type,"CW9172I");
+  assert.equal(complete.rf.presetId,"cisco-cw9172i");
+  assert.equal(complete.rf.heightM,3.25);
+  assert.equal(complete.note,"现场");
+  assert.equal(complete.rf.radios["5"].gainDbi,5);
+  assert.equal(complete.rf.radios["5"].primaryChannel,149);
+  assert.equal(complete.rf.radios["5"].widthMHz,80);
+  assert.equal(complete.rf.radios["5"].centerChannel,155);
+  assert.equal(JSON.stringify(targets),original);
+});
+
+test("AP copy rejects incompatible bands and incomplete manual settings", () => {
+  const target={rf:normalizeRf({presetId:"meraki-mr46"})};
+  const source={rf:normalizeRf({presetId:"cisco-cw9172i",radios:{
+    "5":{channelMode:"manual",primaryChannel:36}, "6":{enabled:true,eirpDbm:18},
+  }})};
+  const original=JSON.stringify(target);
+  assert.throws(()=>copyApProperties(source,target,new Set(["radio"])),/不支持 6 GHz/);
+  assert.throws(()=>copyApProperties(source,target,new Set(["channel"])),/手工信道不完整/);
+  assert.equal(JSON.stringify(target),original);
+});
+
+test("the apply action commits all AP updates together and history restores them together", () => {
+  const source={id:"a",note:"new",rf:normalizeRf({})};
+  const targets=["b","c"].map(id=>({id,note:"old",rf:normalizeRf({})}));
+  const initial={aps:[source,...targets],wires:[{id:"wire",points:[{apId:"b"},{apId:"c"}]}]};
+  const updates=new Map(targets.map(target=>[target.id,copyApProperties(source,target,new Set(["note"]))]));
+  const past=[], future=[];
+  const context=vm.createContext({project:initial,structuredClone,past,future,pointer:null,selected:null,vertex:-1,
+    refreshApCopy:()=>updates, commit:before=>past.push(before), current:()=>null,
+    $:()=>({close(){}}), saveLocal(){}, render(){}, notice(){}});
+  vm.runInContext(editorBlock("  function applyApCopy(event)", "  function previewProfiles(data)"),context);
+  vm.runInContext(editorBlock("  function history(from, to)", "  function setTab(name)"),context);
+  vm.runInContext("applyApCopy({preventDefault(){}})",context);
+  assert.equal(past.length,1);
+  assert.deepEqual(context.project.aps.map(ap=>ap.note),["new","new","new"]);
+  assert.deepEqual(context.project.wires,initial.wires);
+  vm.runInContext("history(past,future)",context);
+  assert.equal(context.project,initial);
+  assert.equal(future.length,1);
+});
+
+test("power input modes agree and never substitute manufacturer maximum", () => {
+  const radio = {...rf.defaultRadio("5"), enabled:true, maxTxDbm:25, gainDbi:6, feederLossDb:1};
+  assert.equal(rf.eirp(radio), null);
+  for (const values of [
+    {mode:"eirp",eirpDbm:20}, {mode:"eirpMw",eirpMw:100},
+    {mode:"conducted",txDbm:15}, {mode:"conductedMw",txMw:10**1.5},
+    {mode:"backoff",referenceDbm:19,backoffDb:4}
+  ]) {
+    assert.equal(rf.eirp({...radio,...values}),20);
+    assert.equal(rf.eirp({...radio,...values,enabled:false}),null);
+  }
+  assert.equal(rf.eirp({...radio,mode:"conductedMw",txMw:0}),null);
+  assert.equal(rf.eirp({...radio,mode:"backoff",backoffDb:3}),null);
+});
+
+test("directional loss rotates in plan and elevation and applies once", () => {
+  const settings = {...rf.defaultSettings(),metresPerPixel:.05,receiverHeightM:2};
+  const radio = {...rf.defaultRadio("5"),enabled:true,eirpDbm:20};
+  const ap = {x:100,y:100,id:"a",rf:{heightM:2,radios:{"5":radio}}};
+  const evaluate = (x,y) => {
+    const world = rf.model(settings,[],[ap]);
+    return rf.strongest({x,y},world,true);
+  };
+  const baseline = evaluate(200,100);
+  assert.equal(baseline.antennaLoss,0);
+  Object.assign(radio,{pattern:"directional",azimuthDeg:90,maxAttenuationDb:22});
+  assert.equal(evaluate(200,100).dbm,baseline.dbm);
+  assert.ok(Math.abs(evaluate(150,50).antennaLoss-3)<1e-8);
+  assert.equal(evaluate(0,100).dbm,baseline.dbm-22);
+  ap.rf.heightM=7;
+  radio.downtiltDeg=45;
+  assert.ok(evaluate(200,100).antennaLoss<1e-8);
+  radio.downtiltDeg=90;
+  assert.ok(evaluate(100,100).antennaLoss<1e-8);
+});
 const wall = {id:"wall",type:"wall.concrete",a:{x:10,y:100},b:{x:290,y:100}};
 const door = {id:"door",type:"door.single",wallId:"wall",offset:60,width:30,state:"closed",material:"woodDoor"};
 const window = {id:"window",type:"window.glazing",wallId:"wall",offset:190,width:40,material:"glass"};

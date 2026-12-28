@@ -245,6 +245,11 @@
     frames.delete(floorId);
   }
 
+  function scaleState(floor) {
+    if (!(floor.project.scaleCalibrated ?? (floor.metresPerPixel!==null))) return "待校准";
+    return floor.project.scaleReference ? "比例估算" : "已校准";
+  }
+
   function renderTabs(focus = false) {
     const current=state.activeFloorId;
     $("project-title").textContent=state.title;
@@ -254,8 +259,8 @@
       tab.setAttribute("aria-selected",String(current===floor.id));
       tab.setAttribute("aria-controls","panel-"+floor.id);
       tab.tabIndex=current===floor.id?0:-1;
-      if (!(floor.project.scaleCalibrated??(floor.metresPerPixel!==null))) {
-        const status=makeElement("small","待校准"); status.className="pending"; tab.append(status);
+      if (scaleState(floor)!=="已校准") {
+        const status=makeElement("small",scaleState(floor)); status.className="pending"; tab.append(status);
       }
       tab.addEventListener("click",()=>activate(floor.id,true));
       tab.addEventListener("keydown",event=>{
@@ -269,8 +274,10 @@
       return tab;
     }));
     if (focus && current) $("tab-"+current)?.focus({preventScroll:true});
+    if (current) $("tab-"+current)?.scrollIntoView({block:"nearest",inline:"nearest"});
     $("empty").hidden=state.floors.length>0;
     const noFloors=!state.floors.length;
+    $("menu").hidden=$("more-menu").hidden=$("help-btn").hidden=noFloors;
     if ($("clear-ap-wires")) $("clear-ap-wires").disabled=noFloors;
     if ($("reset-layout")) $("reset-layout").disabled=noFloors;
   }
@@ -278,8 +285,7 @@
   function refreshTab(floor) {
     const tab=$("tab-"+floor.id);
     if (!tab) return;
-    const pending=!(floor.project.scaleCalibrated??(floor.metresPerPixel!==null));
-    if (pending!==!!tab.querySelector(".pending"))
+    if (scaleState(floor)!==(tab.querySelector(".pending")?.textContent??"已校准"))
       renderTabs($("tabs").contains(document.activeElement));
   }
 
@@ -377,7 +383,7 @@
       }
       writeQueue=writeQueue.then(()=>resetting?true:writeDraft(state)).then(ok=>{
         if (!resetting)
-          api(frames.get(state.activeFloorId))?.storageStatus(ok?"工程草稿已存到本机":"草稿已由另一个页面初始化，请保存 HTML");
+          api(frames.get(state.activeFloorId))?.storageStatus(ok?"本机草稿已保存 · 原文件未更新":"草稿已由另一个页面初始化，请保存 HTML");
       }).catch(()=>{
         if (!resetting) api(frames.get(state.activeFloorId))?.storageStatus("草稿写入失败，请保存 HTML");
       });
@@ -509,15 +515,47 @@
     throw new Error("请选择 AP Designer 工程或 v12 保存的完整可编辑 HTML。");
   }
 
+  // Use the same editor coordinates and margins as designer.py Sheet.
+  async function imageFloor(file) {
+    if (file.size>32*1024*1024) throw new Error("底图超过 32 MiB，请先缩小图片。");
+    const bitmap=await createImageBitmap(file).catch(()=>null);
+    if (!bitmap) throw new Error("图片无法解码，请选择有效的 PNG、JPEG 或 WebP。");
+    try {
+      const {width:w,height:h}=bitmap, scale=Math.min(810/w,605/h);
+      const width=w*scale,height=h*scale,x=18,y=16;
+      if (Math.min(width,height)<25) throw new Error("图片过窄，请先裁剪出规划区域。");
+      const canvas=document.createElement("canvas"), factor=Math.min(1,3000/w,3000/h);
+      canvas.width=Math.round(w*factor);
+      canvas.height=Math.round(h*factor);
+      const ctx=canvas.getContext("2d");
+      ctx.fillStyle="#fff";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      let href=canvas.toDataURL("image/png");
+      if (href.length>3400000) href=canvas.toDataURL("image/jpeg",.92);
+      const bounds={left:x,top:y,right:x+width,bottom:y+height};
+      return normalizeFloor({id:idOf(),name:file.name.replace(/\.[^.]+$/,"").trim()||"新图纸",
+        frame:{x:0,y:0,width:width+36,height:height+78},bounds,footprint:bounds,
+        source:{x,y,width,height,href},metresPerPixel:null});
+    } finally { bitmap.close(); }
+  }
+
   async function offerImport(event) {
     const file=event.target.files?.[0];
     event.target.value="";
     if (!file || !state || importing || resetting) return;
     try {
       if (file.size>250*1024*1024) throw new Error("导入文件超过 250 MiB。");
-      const prior=state, raw=await file.text();
-      if (resetting || state!==prior || $("reset-dialog").open) return;
-      queuedImport=incomingFloors(raw,file.name);
+      const prior=state, image=/\.(png|jpe?g|webp)$/i.test(file.name);
+      if (!image && !/\.(html?|json)$/i.test(file.name))
+        throw new Error("请选择 PNG、JPEG、WebP 或工程 HTML、JSON。PDF 请先用生成脚本转换。");
+      const additions=image ? [await imageFloor(file)] : incomingFloors(await file.text(),file.name);
+      if (resetting || state!==prior || $("reset-dialog").open || $("import-dialog").open) return;
+      queuedImport=additions;
+      $("import-tip").hidden=!image;
+      $("import-dialog").querySelector(".dialog-body > p").textContent=state.floors.length
+        ? "确认后将新增图纸标签，保留当前工程的所有楼层。"
+        : "每张图纸会在独立的标签页中打开。";
       if (!queuedImport.length || state.floors.length+queuedImport.length>30)
         throw new Error("该导入没有图纸，或图纸总数将超过 30 张。");
       $("import-list").replaceChildren(...queuedImport.map(floor=>{
@@ -525,7 +563,7 @@
         const present=new Set(imageAssets.filter(asset=>asset.dataUrl).map(asset=>asset.id));
         const wanted=new Set(photoMarkers.flatMap(marker=>marker.assetIds??[]));
         const missing=[...wanted].filter(id=>!present.has(id)).length;
-        return makeElement("li",floor.name+" · "+aps.length+" 个 AP · "+wires.length+" 条布线 · "+photoMarkers.length+" 个照片点"+
+        return makeElement("li",floor.name+" · "+scaleState(floor)+" · "+aps.length+" 个 AP · "+wires.length+" 条布线 · "+photoMarkers.length+" 个照片点"+
           (missing?" · 缺少 "+missing+" 张照片":""));
       }));
       $("import-error").textContent="";

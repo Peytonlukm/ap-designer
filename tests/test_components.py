@@ -13,6 +13,20 @@ import designer
 
 
 class Components(unittest.TestCase):
+    def test_blank_editor_roundtrip(self):
+        from argparse import Namespace
+        args = Namespace(blank=True, inputs=[], manifest=None, name="Blank")
+        state = designer.build_project(args)
+        self.assertEqual(state["floors"], [])
+        self.assertIsNone(state["activeFloorId"])
+        with TemporaryDirectory() as temp:
+            page = Path(temp) / "empty.html"
+            designer.write_project(state, page)
+            self.assertEqual(designer.load_project(page), state)
+        args.inputs = ["demo.png"]
+        with self.assertRaisesRegex(ValueError, "--blank"):
+            designer.build_project(args)
+
     def test_manifest_seeds_heat_with_documented_scale_and_keeps_facility_details(self):
         folder = ROOT / "assets" / "examples"
         data = {

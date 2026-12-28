@@ -1,4 +1,4 @@
-# AP Designer `v2.0.1`
+# AP Designer `v2.3.0`
 
 [中文](#中文) | [English](#english) | [变更日志 / Changelog](CHANGELOG.md)
 
@@ -8,9 +8,15 @@ AP Designer 是一个面向 Codex 的技能，可将楼层平面图转成离线�
 
 ### 功能
 
+- 可用 `python scripts/designer.py build --blank -o editor.html` 创建空白离线编辑器。通过「导入图纸或工程」添加 PNG、JPEG 或 WebP 底图，再从概览校准比例、放置 AP 并查看覆盖预测。保存离线 HTML 可保留全部楼层，浏览器草稿不会更新原文件。
+
+- [AP 参数](references/radios.md)支持按频段输入 EIRP 或传导功率（dBm、mW）、参考功率与回退量，并可按方位角、下倾角及波宽估算定向覆盖。
+- 从源 AP 向同层一个或多个目标复制选定属性，应用前预览差异，整批可撤销。共享型号库包括 Cisco CW9172I。
+- 热力图用灰纹显示覆盖排除区，覆盖率按纳入计算的网格统计。
+
 - 基于 PNG、JPEG 或 PDF 平面图创建项目，也可通过清单标注房间、墙体和规划区域。
 - 内置 37 种扁平化 CAD 风格组件库（双线材质填充墙体、玻璃幕墙、门窗、旋转门、钢柱/混凝土柱、楼梯/扶梯/电梯/管道井/挑空、工位组与家具等），支持可视化非模态组件库面板与 >1500 组件轻量渲染模式；射频面板可检查参与计算的障碍衰减。
-- 左侧 56px 精简工具栏配合无边框画布与右侧 4 标签栏（区域 · 对象 · 照片 · 射频），支持放置 AP、绘制线缆、附加现场照片与折叠式射频参数管理。
+- 左侧 56px 精简工具栏配合无边框画布与右侧 4 标签栏（概览 · 对象 · 照片 · 射频），支持放置 AP、绘制线缆、附加现场照片与折叠式射频参数管理。
 - 顶部更多菜单提供独立的「清除所有 AP 与布线」与「清除添加的墙体布局」（基于不可变 `baseComponents` 基准，回退至技能输出时的初始墙体）。
 - 在完成比例校准后，查看线缆长度估算、覆盖预测、自动信道规划和距离提示。
 - 调整墙体衰减、AP 射频参数和模型假设；导入相邻 AP、楼层偏移和测量点。
@@ -48,9 +54,14 @@ AP Designer is a Codex skill for turning floor plans into offline, editable HTML
 
 ### Features
 
+- Start with `python scripts/designer.py build --blank -o editor.html` and import a PNG, JPEG or WebP in the browser. The floor overview guides calibration, AP placement and coverage estimates. Save an offline HTML to keep all floors independently of browser drafts.
+- Preview and copy selected AP properties to other APs on the same floor with one undo. The shared catalog includes Cisco CW9172I. Hatched coverage exclusions do not count towards the sampled area.
+
+- [Per-band RF inputs](references/radios.md) support EIRP or conducted power in dBm or mW, reference power with backoff, and directional antenna estimates.
+
 - Create projects from PNG, JPEG, or PDF floor plans, with optional manifest-based room, wall, and planning-area annotations.
 - Generate and edit 37 CAD-style standard components (two-pass hatched walls, curtain walls, doors/revolving doors, windows, concrete/steel columns, stairs/escalators/lifts/shafts/voids, desk clusters, and furniture) via a visual non-modal component flyout, with automatic simplified rendering above 1,500 components.
-- Flat workbench UI with a 56px left tool rail, edge-to-edge canvas, and a structured 4-tab inspector (`区域 · 对象 · 照片 · 射频`) with collapsible RF sections and live summary badges.
+- Flat workbench UI with a 56px left tool rail, edge-to-edge canvas, and a structured 4-tab inspector (`概览 · 对象 · 照片 · 射频`) with collapsible RF sections and live summary badges.
 - Separate cleanup actions under the top `···` menu: clear all APs & cables without touching layouts, or restore user-added walls/components back to the immutable skill-generated `baseComponents` baseline while keeping APs, cables, and photos.
 - After scale calibration, view cable-length estimates, predicted coverage, automatic channel planning, and distance-based warnings.
 - Adjust wall attenuation, AP radio parameters, and modeling assumptions; add neighboring APs, floor offsets, and measured points.

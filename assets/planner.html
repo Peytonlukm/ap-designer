@@ -212,9 +212,10 @@
     main { position: relative; min-height: 0; background: var(--bg); }
     iframe { display: block; width: 100%; height: 100%; border: 0; }
     .empty-state {
-      height: 100%; display: grid; place-items: center; padding: 24px;
+      overflow: auto; height: 100%; display: grid; place-items: center; padding: 24px;
     }
     .empty-card {
+      min-width: 0; width: 100%;
       display: flex; flex-direction: column; align-items: flex-start; text-align: left;
       gap: 12px; max-width: 400px; padding: 24px;
       background: var(--surface); border: 1px solid var(--border);
@@ -223,6 +224,7 @@
     .empty-title { display: flex; align-items: center; gap: 8px; color: var(--text); }
     .empty-title .icon { width: 18px; height: 18px; color: var(--brand); }
     .empty-card h2 { font-size: 17px; font-weight: 600; color: var(--text); }
+    .empty-card p:last-child { color: var(--text-3); font-size: 12px; }
     .empty-card p { font-size: 13px; color: var(--text-2); line-height: 1.55; }
 
     /* Toast */
@@ -285,6 +287,15 @@
       .btn .icon.sm, .menu > summary .icon.sm { width: 13px; height: 13px; }
       .icon-btn, .menu > summary.icon-btn { width: 30px; height: 30px; }
     }
+    #menu .menu-content { max-height: calc(100dvh - 56px); overflow: auto; }
+    #menu .menu-content button { justify-content: space-between; }
+    #menu small { font-size: 12px; color: var(--text-2); font-weight: 400; }
+    #save-html { color: var(--brand-text); font-weight: 600; background: var(--brand-soft); }
+    #import-tip { padding: 10px; background: var(--surface-2); color: var(--text-2); }
+    #import-list { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      #menu .menu-content { position: fixed; top: 46px; right: 8px; max-width: calc(100vw - 16px); }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
@@ -311,21 +322,21 @@
       <p id="project-title"></p>
     </div>
     <div class="tools">
-      <button id="add-project" type="button" class="btn btn-secondary" title="导入工程" aria-label="导入工程"><svg class="icon sm"><use href="#ic-upload"/></svg><span class="btn-label">导入工程</span></button>
-      <input id="project-file" type="file" accept=".html,.htm,.json,application/json,text/html" hidden>
+      <button id="add-project" type="button" class="btn btn-secondary" title="PNG、JPEG、WebP 底图或 HTML、JSON 工程" aria-label="导入图纸或工程"><svg class="icon sm"><use href="#ic-upload"/></svg><span class="btn-label">导入图纸或工程</span></button>
+      <input id="project-file" type="file" accept=".png,.jpg,.jpeg,.webp,.html,.htm,.json,image/png,image/jpeg,image/webp,application/json,text/html" hidden>
       <input id="profile-file" type="file" accept=".json,application/json" hidden>
       <details class="menu" id="menu">
         <summary class="btn btn-primary"><svg class="icon sm"><use href="#ic-download"/></svg>保存与导出<svg class="icon sm"><use href="#ic-chevron"/></svg></summary>
         <div class="menu-content">
-          <div class="menu-group-label">保存</div>
-          <button id="save-html" type="button">保存全部图纸为 HTML</button>
+          <div class="menu-group-label">全部楼层 · 可继续编辑</div>
+          <button id="save-html" type="button">保存离线 HTML<small>双击重开</small></button>
+          <button id="save-json" type="button">导出工程 JSON<small>可导入</small></button>
           <div class="menu-divider"></div>
-          <div class="menu-group-label">导出</div>
-          <button id="save-json" type="button">导出完整工程 JSON</button>
-          <button id="save-svg" type="button" data-floor-action="export-svg">导出本图 SVG</button>
-          <button id="save-png" type="button" data-floor-action="export-png">导出本图 PNG</button>
+          <div class="menu-group-label">当前楼层 · 静态图</div>
+          <button id="save-svg" type="button" data-floor-action="export-svg">导出 SVG<small>矢量图</small></button>
+          <button id="save-png" type="button" data-floor-action="export-png">导出 PNG<small>位图</small></button>
           <div class="menu-divider"></div>
-          <div class="menu-group-label">数据</div>
+          <div class="menu-group-label">当前楼层 · 更新数据</div>
           <button id="import-profile" type="button">导入本图对象 / AP 参数</button>
         </div>
       </details>
@@ -351,9 +362,10 @@
   <main id="workspace">
     <div id="empty" class="empty-state">
       <div class="empty-card">
-        <div class="empty-title"><svg class="icon" aria-hidden="true"><use href="#ic-plan"/></svg><h2>暂无已打开的平面图</h2></div>
-        <p>导入已保存的 AP Designer 工程 HTML / JSON，或旧版 v12 规划文件以开始编辑。</p>
-        <button id="empty-import" type="button" class="btn btn-primary"><svg class="icon sm"><use href="#ic-upload"/></svg>导入工程</button>
+        <div class="empty-title"><svg class="icon" aria-hidden="true"><use href="#ic-plan"/></svg><h2>开始规划第一层</h2></div>
+        <p>导入 PNG、JPEG 或 WebP 平面图，再用一段已知距离校准比例。已有工程可直接导入 HTML 或 JSON。</p>
+        <button id="empty-import" type="button" class="btn btn-primary"><svg class="icon sm"><use href="#ic-upload"/></svg>导入图纸或工程</button>
+        <p>文件仅在本机处理。完成后保存离线 HTML，保留全部楼层。</p>
       </div>
     </div>
   </main>
@@ -363,12 +375,13 @@
   <dialog id="import-dialog" aria-labelledby="import-title">
     <form method="dialog">
       <div class="dialog-head">
-        <h2 id="import-title">导入图纸工程</h2>
+        <h2 id="import-title">确认导入内容</h2>
         <button type="submit" class="icon-btn" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button>
       </div>
       <div class="dialog-body">
-        <p>下列图纸将加入为新标签页：</p>
+        <p>确认后将新增图纸标签，保留当前工程的所有楼层。</p>
         <ul id="import-list"></ul>
+        <p id="import-tip" hidden>图片只作为底图。请先用已知距离校准比例，再按需描绘墙体。</p>
         <p id="import-error" class="form-error" role="status"></p>
       </div>
       <footer class="dialog-foot">

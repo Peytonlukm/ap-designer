@@ -390,7 +390,8 @@ input[type="number"], output, .tab-count, .object-extra, .object-group-count, .a
 }
 .preset-details a { white-space: nowrap; color: var(--brand-text); }
 #preset-custom { margin-top: 8px; min-height: 28px; font-size: 12px; }
-#edit-selected-radio { margin-top: 8px; width: 100%; }
+.ap-property-actions { display: flex; gap: 6px; margin-top: 8px; }
+.ap-property-actions button { flex: 1; min-width: 0; }
 
 /* Non-modal Visual Component Library Flyout */
 dialog.flyout {
@@ -672,6 +673,12 @@ dialog.flyout[open] { display: flex; flex-direction: column; }
 .heat-scale { display: grid; grid-template-columns: repeat(6, 1fr); height: 10px; border-radius: 4px; overflow: hidden; }
 .heat-ticks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 0 8.333%; }
 .heat-ticks span { color: var(--text-3); padding-top: 4px; text-align: center; font: 11px var(--mono); }
+.heat-scope-key { margin: 5px 0 0; font-size: 12px; line-height: 1.45; color: var(--text-2); }
+.heat-excluded-key::before {
+  content: ""; display: inline-block; width: 13px; height: 9px; margin-inline-end: 5px;
+  border: 1px solid #64748b; border-radius: 2px;
+  background: repeating-linear-gradient(135deg,#e5e9ee 0 3px,#8996a5 3px 4px);
+}
 .rf-summary, .reading { font-size: 12px; line-height: 1.55; white-space: pre-line; }
 .rf-summary { min-height: 20px; padding: 4px 0 8px; color: var(--text-2); }
 .rf-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
@@ -781,6 +788,10 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
 }
 .dialog-grid { margin: 0 0 10px; gap: 10px 12px; }
 .source-input { grid-column: 1 / -1; }
+.radio-extra { display: contents; }
+@media (max-width: 480px) {
+  #radio-form .dialog-grid, #bulk-radios .bulk-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .reference-links a, #radio-sources a, #wall-loss-summary a { color: var(--brand-text); }
 .reference-links a, #radio-sources a { display: inline-block; margin: 4px 12px 0 0; font-size: 12px; }
 #import-preview { padding: 14px 16px; max-height: 55dvh; overflow: auto; font-size: 13px; }
@@ -809,6 +820,15 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
 #bulk-preset-fields { background: var(--surface-2); border: 1px solid var(--border); padding: 8px 10px; margin: 6px 0 10px; border-radius: var(--radius); }
 #bulk-note-set { margin-top: 8px; }
 #bulk-error { width: 100%; color: var(--danger); margin: 0 0 4px; }
+#copy-ap-dialog { width: min(600px, calc(100% - 20px)); }
+#copy-ap-form .bulk-fields:first-of-type { margin-top: 0; }
+.copy-ap-targets { max-height: 148px; overflow: auto; }
+.copy-ap-targets .toggle-control { display: flex; overflow-wrap: anywhere; }
+.copy-ap-options { display: flex; flex-wrap: wrap; column-gap: 14px; }
+.copy-ap-preview { margin: 8px 0 0; font-size: 12px; }
+.copy-ap-preview details + details { margin-top: 5px; }
+.copy-ap-preview ul { padding-inline-start: 18px; overflow-wrap: anywhere; }
+#copy-ap-error { color: var(--danger); margin-bottom: 0; }
 #bulk-error:empty { display: none; }
 #bulk-delete-dialog { width: min(420px, calc(100% - 20px)); }
 #bulk-delete-description { margin: 0 0 6px; line-height: 1.55; overflow-wrap: anywhere; color: var(--text-2); }
@@ -879,6 +899,38 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
   .status-bar { font-size: 11px; padding: 5px 8px; }
   .risk-channel-grid { gap: 4px; }
   .risk-channel-grid label { font-size: 11px; }
+}
+/* Floor guidance shares the overview panel so the canvas retains its full height. */
+.guide { margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.guide h2 { margin-bottom: 6px; }
+.guide-row {
+  display: grid; grid-template-columns: 24px minmax(0,1fr) auto;
+  align-items: center; gap: 10px; padding: 10px 0;
+}
+.guide-row .step {
+  display: grid; place-items: center; align-self: start; border-radius: 50%;
+  width: 24px; height: 24px; font-weight: 600; font-size: 12px;
+  color: var(--text-2); background: var(--surface-2); border: 1px solid var(--line);
+}
+.guide-row p { color: var(--text-2); margin-top: 2px; font-size: 12px; overflow-wrap: anywhere; }
+.guide-row button { min-height: 30px; padding: 0 9px; font-size: 12px; }
+.guide-row.current .step { background: var(--brand-soft); color: var(--brand-text); border-color: transparent; }
+.guide-row.current h3 { color: var(--brand-text); }
+#guide-note {
+  margin-top: 4px; padding: 10px 12px; background: var(--surface-2);
+  font-size: 12px; color: var(--text-2); line-height: 1.65; border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+#coverage { height: 30px; min-height: 30px; font-size: 12px; color: var(--brand-text); }
+#coverage.showing { background: var(--brand-soft); border-color: transparent; }
+#scale-calibrate[aria-pressed="true"] { color: var(--brand-text); border-color: var(--brand); background: var(--brand-soft); }
+@media (min-width: 641px) and (max-width: 1080px) {
+  .map-key { display: none; }
+  .context-bar { padding-inline: 8px; flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .map-key { display: none; }
+  .context-right { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
@@ -1046,7 +1098,7 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
       <div class="rail-group mode-group" role="group" aria-label="编辑模式">
         <button type="button" class="rail-btn" data-mode="select" aria-pressed="true" title="选择 (V)"><svg class="icon"><use href="#ic-select"/></svg><span>选择</span></button>
         <button type="button" class="rail-btn" data-mode="pan" aria-pressed="false" title="平移 (H / 空格)"><svg class="icon"><use href="#ic-hand"/></svg><span>平移</span></button>
-        <button type="button" class="rail-btn" data-mode="ap" aria-pressed="false" title="放置 AP (A)"><svg class="icon"><use href="#ic-wifi"/></svg><span>AP</span></button>
+        <button type="button" class="rail-btn" data-mode="ap" aria-pressed="false" title="放置 AP (A)"><svg class="icon"><use href="#ic-wifi"/></svg><span>放 AP</span></button>
         <button type="button" class="rail-btn" data-mode="wire" aria-pressed="false" title="绘制布线 (L)"><svg class="icon"><use href="#ic-route"/></svg><span>布线</span></button>
         <button type="button" class="rail-btn" data-mode="photo" aria-pressed="false" title="放置照片点 (P)"><svg class="icon"><use href="#ic-photo"/></svg><span>照片点</span></button>
       </div>
@@ -1068,6 +1120,9 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
             </div>
           </div>
           <div class="context-right">
+            <button type="button" class="outline" id="coverage" aria-controls="rf-panel">
+              <svg class="icon sm" aria-hidden="true"><use href="#ic-wifi"/></svg><span id="coverage-label">覆盖预测</span>
+            </button>
             <div class="tool-group history-group" role="group" aria-label="历史">
               <button id="undo" type="button" class="icon-btn" aria-label="撤销" title="撤销 (Ctrl+Z)" disabled><svg class="icon"><use href="#ic-undo"/></svg></button>
               <button id="redo" type="button" class="icon-btn" aria-label="重做" title="重做 (Ctrl+Y)" disabled><svg class="icon"><use href="#ic-redo"/></svg></button>
@@ -1107,12 +1162,17 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
               <rect width="5" height="5" fill="#f5f7fa"/>
               <path d="M 0 0 V 5 M 0 0 H 5" fill="none" stroke="#616e7c" stroke-width="0.55"/>
             </pattern>
+            <pattern id="rf-exclusion-pattern" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="#e5e9ee" fill-opacity=".62"/>
+              <path d="M 0 0 V 6" stroke="#708092" stroke-width="1" stroke-opacity=".7"/>
+            </pattern>
           </defs>
           <g id="sheet">
             %%FLOOR_ART%%
             <g id="component-facility-layer"></g>
             <g id="component-furniture-layer"></g>
             <g id="rf-heat-layer" pointer-events="none"></g>
+            <g id="rf-exclusion-layer" pointer-events="none"></g>
             <g id="rf-risk-layer" pointer-events="none"></g>
             <g id="room-highlight" pointer-events="none"></g>
             <g id="component-structure-layer"></g>
@@ -1184,7 +1244,10 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
             <label for="edit-note">备注</label>
             <textarea id="edit-note" rows="2" maxlength="400"></textarea>
             <p id="selected-detail" class="selection-detail"></p>
-            <button type="button" class="outline" id="edit-selected-radio" hidden>配置射频</button>
+            <div id="ap-property-actions" class="ap-property-actions" hidden>
+              <button type="button" class="outline" id="edit-selected-radio">配置射频</button>
+              <button type="button" class="outline" id="copy-ap-properties">复制属性</button>
+            </div>
             <div id="vertex-actions" class="vertex-actions" hidden>
               <button id="insert-vertex" type="button">在选中点后插入</button>
               <button id="remove-vertex" type="button">移除所选点</button>
@@ -1215,15 +1278,34 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
 
     <aside class="sidebar" aria-label="图纸信息与对象">
       <div class="tabs" role="group" aria-label="显示面板">
-        <button id="tab-overview" type="button" aria-pressed="true" aria-controls="overview">区域</button>
+        <button id="tab-overview" type="button" aria-pressed="true" aria-controls="overview">概览</button>
         <button id="tab-objects" type="button" aria-pressed="false" aria-controls="objects">对象 <span id="object-count">0</span></button>
         <button id="tab-photos" type="button" aria-pressed="false" aria-controls="photos">照片 <span class="tab-count" id="photo-count">0</span></button>
         <button id="tab-rf-panel" type="button" aria-pressed="false" aria-controls="rf-panel">射频</button>
       </div>
 
       <section id="overview" class="panel">
-        <h2>区域布局</h2>
-        <p class="panel-intro">点击下方区域，在图上定位。</p>
+        <section class="guide" aria-label="本层规划">
+          <h2>本层规划</h2>
+          <div class="guide-row">
+            <span class="step">1</span>
+            <div><h3>图纸比例</h3><p id="guide-scale"></p></div>
+            <button id="guide-calibrate" type="button">校准</button>
+          </div>
+          <div class="guide-row">
+            <span class="step">2</span>
+            <div><h3>AP 点位</h3><p id="guide-aps"></p></div>
+            <button id="guide-place" type="button" data-mode="ap">放置 AP</button>
+          </div>
+          <div class="guide-row">
+            <span class="step">3</span>
+            <div><h3>覆盖预测</h3><p id="guide-rf"></p></div>
+            <button id="guide-coverage" type="button">查看</button>
+          </div>
+          <p id="guide-note" role="status"></p>
+        </section>
+        <h2 id="rooms-heading">区域定位</h2>
+        <p class="panel-intro" id="rooms-tip">选择区域名称，在图上定位。</p>
         <div id="room-list"></div>
         <div id="room-note" class="room-note" hidden></div>
         <details class="rf-fold overview-tips">
@@ -1268,7 +1350,7 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
       <section id="rf-panel" class="panel" hidden>
         <div class="panel-sec">
           <div class="section-title"><h2>Wi-Fi 热力图</h2><label class="toggle-control"><input id="rf-show" type="checkbox">显示</label></div>
-          <p class="panel-intro">预测下行信号 · 用于布点比较</p>
+          <p class="panel-intro">RF 模型估算下行信号，现场覆盖需实测复核。</p>
           <div class="rf-grid">
             <div class="field"><label for="rf-band">频段</label><select id="rf-band"><option value="2.4">2.4 GHz</option><option value="5">5 GHz</option><option value="6">6 GHz</option></select></div>
             <div class="field"><label for="rf-target">查看</label><select id="rf-target" aria-label="热力图 AP"></select></div>
@@ -1427,19 +1509,23 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
           <div class="field"><label for="radio-channel-mode">信道规划</label><select id="radio-channel-mode"><option value="auto">自动规划</option><option value="manual">手动设置</option></select></div>
           <div class="risk-channel-grid radio-channel-full" data-channel-fields="radio-channel"></div>
           <div class="field"><label for="radio-status">参数状态</label><select id="radio-status"><option value="assumed">规划假设</option><option value="confirmed">已核对工作设置</option></select></div>
-          <div class="field"><label for="radio-mode">功率输入方式</label><select id="radio-mode"><option value="eirp">直接填 EIRP</option><option value="conducted">发射功率 + 增益 − 馈线损耗</option></select></div>
+          <div class="field"><label for="radio-mode">功率输入方式</label><select id="radio-mode"></select></div>
           <div class="field"><label for="radio-max">厂商最大射频输出 (dBm)</label><input id="radio-max" type="number" min="0" max="60" step="any" placeholder="供参考"></div>
-          <div id="eirp-field" class="field"><label for="radio-eirp">工作 EIRP (dBm)</label><input id="radio-eirp" type="number" min="-30" max="65" step="any"></div>
-          <div class="field conducted" hidden><label for="radio-tx">射频输出 (dBm)</label><input id="radio-tx" type="number" min="-30" max="60" step="any"></div>
+          <div id="eirp-field" class="field" data-power-mode="eirp"><label for="radio-eirp">工作 EIRP (dBm)</label><input id="radio-eirp" type="number" min="-30" max="65" step="any"></div>
+          <div class="field" data-power-mode="conducted" hidden><label for="radio-tx">射频输出 (dBm)</label><input id="radio-tx" type="number" min="-30" max="60" step="any"></div>
+          <div id="radio-power-fields" class="radio-extra"></div>
           <div class="field"><label for="radio-gain">天线增益 (dBi)</label><input id="radio-gain" type="number" min="-20" max="40" step="any"></div>
-          <div class="field conducted" hidden><label for="radio-feeder">馈线损耗 (dB)</label><input id="radio-feeder" type="number" min="0" max="40" step="any"></div>
+          <div class="field" data-power-mode="conducted conductedMw backoff" hidden><label for="radio-feeder">馈线损耗 (dB)</label><input id="radio-feeder" type="number" min="0" max="40" step="any"></div>
+          <p id="radio-summary" class="selection-detail source-input" role="status"></p>
           <div class="field"><label for="radio-antenna">天线类型</label><input id="radio-antenna" maxlength="100" placeholder="如内置全向"></div>
+          <div class="field"><label for="radio-pattern">发射方向图</label><select id="radio-pattern"><option value="omni">等效全向</option><option value="directional">定向估算</option></select></div>
+          <div id="radio-pattern-fields" class="radio-extra"></div>
+          <p id="radio-pattern-note" class="panel-intro source-input" hidden>图上方为 0°，顺时针到右侧为 90°。下倾角从水平向下量，正下方为 90°。波宽填半功率全宽，默认值为示例假设。</p>
           <div class="field"><label for="radio-conditions">适用条件 / 备注</label><input id="radio-conditions" maxlength="360"></div>
           <div class="field source-input"><label for="radio-source">资料来源 URL</label><input id="radio-source" type="url" maxlength="500" placeholder="官方数据表链接"></div>
         </div>
         <div id="radio-sources"></div>
-        <p id="radio-summary" class="selection-detail"></p>
-        <p class="panel-intro">本版以等效全向估算。方向图、区域限制和实际发射设置需按现场条件复核。</p>
+        <p class="panel-intro">定向预测采用简化方向图，安装朝向和实际输出请按现场设置复核。</p>
       </div>
       <div class="form-actions">
         <button type="button" class="outline" data-close="radio-dialog">取消</button>
@@ -1603,6 +1689,41 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
     </form>
   </dialog>
 
+  <dialog id="copy-ap-dialog" class="editor-dialog" aria-labelledby="copy-ap-title">
+    <form id="copy-ap-form">
+      <header class="dialog-head">
+        <h2 id="copy-ap-title">复制 AP 属性</h2>
+        <button type="button" class="icon-btn" data-close="copy-ap-dialog" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button>
+      </header>
+      <div class="dialog-body">
+        <p id="copy-ap-source" class="panel-intro"></p>
+        <fieldset class="bulk-fields">
+          <legend>本图目标 AP</legend>
+          <button id="copy-ap-all" type="button" class="outline">全选</button>
+          <div id="copy-ap-targets" class="copy-ap-targets"></div>
+        </fieldset>
+        <fieldset class="bulk-fields">
+          <legend>复制内容</legend>
+          <div class="copy-ap-options">
+            <label class="toggle-control"><input type="checkbox" name="copy-ap-field" value="model">型号与天线规格</label>
+            <label class="toggle-control"><input type="checkbox" name="copy-ap-field" value="height">安装高度</label>
+            <label class="toggle-control"><input type="checkbox" name="copy-ap-field" value="radio" checked>射频工作参数</label>
+            <label class="toggle-control"><input type="checkbox" name="copy-ap-field" value="channel">信道设置</label>
+            <label class="toggle-control"><input type="checkbox" name="copy-ap-field" value="note">备注</label>
+          </div>
+          <p class="panel-intro">默认按目标原有的信道模式处理。选择信道设置时，手工信道随源复制，自动信道由本图重新规划。</p>
+        </fieldset>
+        <p id="copy-ap-status" class="selection-detail" role="status"></p>
+        <p id="copy-ap-error" class="selection-detail" role="alert"></p>
+        <div id="copy-ap-preview" class="copy-ap-preview"></div>
+      </div>
+      <footer class="form-actions">
+        <button type="button" class="outline" data-close="copy-ap-dialog">取消</button>
+        <button type="submit" class="primary" id="copy-ap-apply" disabled>应用复制</button>
+      </footer>
+    </form>
+  </dialog>
+
   <dialog id="bulk-delete-dialog" class="editor-dialog" aria-labelledby="bulk-delete-title" aria-describedby="bulk-delete-description">
     <form method="dialog">
       <header class="dialog-head"><h2 id="bulk-delete-title">确认批量删除</h2><button type="submit" class="icon-btn" aria-label="关闭"><svg class="icon"><use href="#ic-close"/></svg></button></header>
@@ -1685,18 +1806,19 @@ dialog h2 { font-size: 16px; font-weight: 600; color: var(--text); }
   <dialog id="help">
     <div class="dialog-head"><h2>使用说明</h2><form method="dialog"><button class="icon-btn" aria-label="关闭" type="submit"><svg class="icon"><use href="#ic-close"/></svg></button></form></div>
     <dl>
-      <dt>放置与移动 AP</dt><dd>选“AP”后点击图面。切回“选择”后拖动点位，在对象栏修改名称、型号和备注。</dd>
+      <dt>导入与校准</dt><dd>用“导入图纸或工程”添加图片或工程。图片上的墙线需要另行描绘。打开“概览”，点“开始校准”，依次点选已知长度的两端，输入实际距离（米）。</dd>
+      <dt>放置与移动 AP</dt><dd>选“放置 AP”后点击图面，可连续放置。按 Esc 结束。切回“选择”后拖动点位，在对象栏修改名称、型号和备注。</dd>
       <dt>绘制与编辑布线</dt><dd>选“布线”后依次点击起点、转折点和终点，按 Enter 或点“完成布线”。Shift 可约束新线段为水平或垂直。点击 AP 可让线端跟随该 AP。</dd>
       <dt>调整线路</dt><dd>选中布线后拖动控制点，或在选中的控制点后插点。将首尾点拖到 AP 上可建立关联。</dd>
       <dt>缩放和平移</dt><dd>滚轮缩放，选择“平移”后拖拽，或按住空格拖拽。按 0 回到初始视图。</dd>
       <dt>组件库与待确认检查</dt><dd>点击左侧“组件”展开可视化组件库，选择墙、门、窗、柱、固定设施或家具卡片直接放置。在“图层”中可开启“高亮待确认组件”快速定位待核对的墙体和开口。</dd>
       <dt>批量编辑</dt><dd>添加 AP 或布线后，点选图面或列表中的对象可打开属性卡片。勾选列表复选框，或在选择模式下按 Ctrl / ⌘ 点击图面对象，可增减复选。普通单击对象会清空复选并打开它的属性卡片。点击“批量编辑”统一属性，空白字段保留原值。</dd>
       <dt>现场照片</dt><dd>选“照片点”后点击图面，再从右侧照片栏添加照片。点击照片缩略图放大查看。通过“选择”拖动点位，或在照片栏收起。</dd>
-      <dt>覆盖预测</dt><dd>打开“射频”面板，选择 AP 的品牌和型号即可显示预测。可在“配置射频”里修改工作功率、频段与安装高度。可编辑墙体、门洞和材料损耗。点位读数会列出主要损耗，图例显示预测下行信号和门限。</dd>
+      <dt>覆盖预测</dt><dd>比例可用后，点“覆盖预测”查看当前频段的 RF 估算。图纸比例估算与现场实测分开标注。点击 AP 可选择品牌和型号。可在“配置射频”里修改工作功率、频段与安装高度。可编辑墙体、门洞和材料损耗。点位读数会列出主要损耗，图例显示预测下行信号和门限。</dd>
       <dt>干扰预警</dt><dd>在“射频”中展开“干扰预警”。已有的覆盖预测与功率预设照常使用。工作信道按每个频段录入，选“试算信道”可临时比较方案，退出后恢复正式参数。通过“周边 AP 与实测点”在图上标记来源。</dd>
       <dt>自动信道</dt><dd>放置项目 AP 后，默认采用 5 GHz 的通用室内规划功率。可在“自动信道规划”切换项目频段。自动模式按已知射频环境分配 20 MHz 信道，近距强信号或冲突会自动打开预警图层。已有手动信道可继续批量修改，也可切回自动。</dd>
       <dt>Agent 编辑</dt><dd>工程 JSON 的 AP 射频可用 <code>channelMode</code> 选 <code>auto</code> 或 <code>manual</code>。手动模式填写 <code>primaryChannel</code>、<code>widthMHz</code> 和可选的 <code>centerChannel</code>。项目频段在 <code>interferenceSettings.bandMode</code> 设置为 <code>5</code>、<code>2.4</code> 或 <code>dual</code>。保存后可在 <code>neighborAps</code> 和 <code>surveyPoints</code> 延续编辑。坐标使用原图像素，测量时间带时区。</dd>
-      <dt>保存与协作</dt><dd>下载可编辑 HTML 可带走压缩照片与工程。工程 JSON 带照片的引用，便于编辑点位和 AP 数据。若需提供设备参数，可在射频栏导出 AP 参数 JSON，更新后通过“导入工程”确认差异。旧版可编辑 HTML 也可以直接导入。</dd>
+      <dt>保存与协作</dt><dd>本机草稿不会改写原文件。选择“保存离线 HTML”可下载含全部楼层的可编辑工程。完整工程 JSON 可重新导入。SVG 和 PNG 仅导出当前楼层的静态图。若需提供设备参数，可在射频栏导出 AP 参数 JSON，更新后通过“保存与导出 → 导入本图对象 / AP 参数”确认差异。旧版可编辑 HTML 也可以直接导入。</dd>
     </dl>
   </dialog>
   <div id="toast" role="status" hidden></div>
@@ -1738,9 +1860,12 @@ const RfCore = (() => {
       point.x >= bounds.left && point.x <= bounds.right && point.y >= bounds.top && point.y <= bounds.bottom;
   }
 
-  function inCoverage(point) {
-    return within(point) && !excluded.some(([left, top, right, bottom]) => within(point,{left,top,right,bottom}));
+  function coverageStatus(point) {
+    if (!within(point)) return "outside";
+    return excluded.some(([left,top,right,bottom])=>within(point,{left,top,right,bottom})) ? "excluded" : "sample";
   }
+
+  const inCoverage = point => coverageStatus(point)==="sample";
 
   function defaultSettings() {
     return {
@@ -1751,8 +1876,18 @@ const RfCore = (() => {
     };
   }
 
+  const powerModes = {
+    eirp:"工作 EIRP · dBm", eirpMw:"工作 EIRP · mW",
+    conducted:"传导输出 · dBm", conductedMw:"传导输出 · mW", backoff:"参考输出减回退量"
+  };
+  const antennaDefaults = {
+    pattern:"omni", azimuthDeg:0, downtiltDeg:0, horizontalBeamwidthDeg:90,
+    verticalBeamwidthDeg:60, maxAttenuationDb:25
+  };
+
   function defaultRadio(band) {
     return {enabled:false, frequencyMHz:frequencyDefaults[band], mode:"eirp", eirpDbm:null, txDbm:null,
+      eirpMw:null, txMw:null, referenceDbm:null, backoffDb:null, ...antennaDefaults,
       gainDbi:null, feederLossDb:0, maxTxDbm:null, antenna:"", status:"assumed", note:"", sources:[],
       primaryChannel:null,widthMHz:null,centerChannel:null,channelMode:"auto"};
   }
@@ -1780,12 +1915,49 @@ const RfCore = (() => {
     other:{label:"其他 / 自定义损耗", preset:{}}
   };
 
+  function mwToDbm(value) {
+    return Number.isFinite(value) && value > 0 ? 10 * Math.log10(value) : null;
+  }
+
+  function conductedPower(radio) {
+    if (radio.mode === "conductedMw") return mwToDbm(radio.txMw);
+    if (radio.mode === "backoff" && [radio.referenceDbm,radio.backoffDb].every(Number.isFinite)) {
+      return radio.referenceDbm - radio.backoffDb;
+    }
+    return radio.mode === "conducted" && Number.isFinite(radio.txDbm) ? radio.txDbm : null;
+  }
+
   function eirp(radio) {
-    if (!radio?.enabled) return null;
-    if (!Number.isFinite(radio.frequencyMHz)) return null;
+    if (!radio?.enabled || !Number.isFinite(radio.frequencyMHz)) return null;
     if (radio.mode === "eirp") return Number.isFinite(radio.eirpDbm) ? radio.eirpDbm : null;
-    return [radio.txDbm, radio.gainDbi, radio.feederLossDb].every(Number.isFinite)
-      ? radio.txDbm + radio.gainDbi - radio.feederLossDb : null;
+    if (radio.mode === "eirpMw") return mwToDbm(radio.eirpMw);
+    const tx = conductedPower(radio);
+    return [tx, radio.gainDbi, radio.feederLossDb].every(Number.isFinite)
+      ? tx + radio.gainDbi - radio.feederLossDb : null;
+  }
+
+  // Rotate the ray into the antenna's local frame. Plan north is up, positive tilt is down.
+  function antennaFrame(radio) {
+    if (radio?.pattern !== "directional") return null;
+    const radians = Math.PI / 180;
+    const az = radio.azimuthDeg * radians, tilt = radio.downtiltDeg * radians;
+    return {east:Math.sin(az), north:Math.cos(az), down:Math.sin(tilt), horizontal:Math.cos(tilt),
+      hWidth:radio.horizontalBeamwidthDeg * radians, vWidth:radio.verticalBeamwidthDeg * radians,
+      cap:radio.maxAttenuationDb};
+  }
+
+  // Capped quadratic cuts adapted from TR 38.901 table 7.3-1, not a measured device pattern.
+  function patternLoss(frame, east, north, down) {
+    if (!frame) return 0;
+    const forward = east * frame.east + north * frame.north;
+    const side = east * frame.north - north * frame.east;
+    const along = forward * frame.horizontal + down * frame.down;
+    const vertical = down * frame.horizontal - forward * frame.down;
+    const plane = Math.hypot(side,along);
+    if (plane < 1e-10 && Math.abs(vertical) < 1e-10) return 0;
+    const h = plane < 1e-10 ? 0 : Math.atan2(side,along) / frame.hWidth;
+    const v = Math.atan2(vertical,plane) / frame.vWidth;
+    return Math.min(frame.cap, 12 * (h*h + v*v));
   }
 
   function freeSpaceAt1m(frequencyMHz) {
@@ -1819,7 +1991,7 @@ const RfCore = (() => {
     return aps.filter(ap=>!apId || ap.id===apId).flatMap(ap => {
       const radio = ap.rf?.radios?.[band], power = eirp(radio);
       if (power===null || !within(ap)) return [];
-      return [{id:ap.id, name:ap.name, x:ap.x, y:ap.y, radio, power,
+      return [{id:ap.id, name:ap.name, x:ap.x, y:ap.y, radio, power, frame:antennaFrame(radio),
         height:ap.rf.heightM ?? settings.assumedApHeightM, heightAssumed:ap.rf.heightM===null,
         baseLoss:freeSpaceAt1m(radio.frequencyMHz)}];
     });
@@ -1872,12 +2044,15 @@ const RfCore = (() => {
 
   function link(ap, point, world, details = false) {
     const {settings,walls} = world;
-    const distance = Math.hypot((point.x-ap.x) * settings.metresPerPixel,
-      (point.y-ap.y) * settings.metresPerPixel, ap.height-settings.receiverHeightM);
+    const east = (point.x-ap.x) * settings.metresPerPixel;
+    const north = (ap.y-point.y) * settings.metresPerPixel;
+    const down = ap.height-settings.receiverHeightM;
+    const distance = Math.hypot(east,north,down);
+    const antennaLoss = patternLoss(ap.frame,east,north,down);
     const distanceLoss = ap.baseLoss + 10 * settings.exponent * Math.log10(Math.max(1,distance));
     const obstacles = crossedWalls(ap,point,walls,details);
-    const dbm = ap.power + settings.receiverGainDbi - distanceLoss - (details?obstacles.loss:obstacles);
-    return details ? {ap,dbm,distance,distanceLoss,wallLoss:obstacles.loss,walls:obstacles.hits} : dbm;
+    const dbm = ap.power + settings.receiverGainDbi - distanceLoss - antennaLoss - (details?obstacles.loss:obstacles);
+    return details ? {ap,dbm,distance,distanceLoss,antennaLoss,wallLoss:obstacles.loss,walls:obstacles.hits} : dbm;
   }
 
   function strongest(point, world, details = false) {
@@ -1890,7 +2065,8 @@ const RfCore = (() => {
   }
 
   return {bands,bandLimits,sources,footprint,excluded,colors,defaultScale,defaultSettings,defaultWalls,
-    defaultRadio,defaultRf,materials,within,inCoverage,eirp,wallLoss,model,strongest,link,freeSpaceAt1m};
+    defaultRadio,defaultRf,materials,within,coverageStatus,inCoverage,eirp,wallLoss,model,strongest,link,freeSpaceAt1m,
+    powerModes,conductedPower,antennaDefaults,antennaFrame};
 })();
 
 const InterferenceCore = (() => {
@@ -2081,11 +2257,12 @@ const InterferenceCore = (() => {
   return {widths, validPrimary, centers, spectrum, overlap, build, at, observe, predict};
 })();
 
+const ApData = %%AP_CATALOG%%;
 const ChannelPlanner = (() => {
   "use strict";
 
   const defaults = {"2.4":[1,6,11],"5":[36,40,44,48,149,153,157,161],"6":[]};
-  const planningEirp = {"2.4":13,"5":17};
+  const planningEirp = ApData.genericEirp;
   const planningNote = "通用室内 AP 规划假设。选定型号后可按设备参数调整。";
   const close = {distanceM:5, signalDbm:-45};
   const labels = {cochannel:"同信道争用",overlap:"信道重叠",adjacent:"相邻信道复核",near:"近距复核"};
@@ -2125,8 +2302,8 @@ const ChannelPlanner = (() => {
       const defaults=RfCore.defaultRadio(band);
       return radio.enabled || radio.status==="confirmed" || mode(radio)==="manual" ||
         radio.frequencyMHz!==defaults.frequencyMHz || radio.mode!==defaults.mode ||
-        [radio.eirpDbm,radio.txDbm,radio.gainDbi,radio.maxTxDbm].some(Number.isFinite) ||
-        radio.feederLossDb!==defaults.feederLossDb || radio.antenna || radio.note || radio.sources.length>0;
+        [radio.eirpDbm,radio.txDbm,radio.eirpMw,radio.txMw,radio.referenceDbm,radio.backoffDb,radio.gainDbi,radio.maxTxDbm].some(Number.isFinite) ||
+        radio.pattern==="directional" || radio.feederLossDb!==defaults.feederLossDb || radio.antenna || radio.note || radio.sources.length>0;
     });
     return authored ? rf : {...newRf(),heightM:rf.heightM};
   }
@@ -2138,7 +2315,7 @@ const ChannelPlanner = (() => {
       project.aps.map(({id,name,x,y,rf})=>[id,name,x,y,rf.heightM, RfCore.bands.map(band=>{
         const radio=rf.radios[band];
         return [radio.enabled,radio.frequencyMHz,RfCore.eirp(radio),mode(radio),
-          radio.primaryChannel,radio.widthMHz,radio.centerChannel];
+          radio.primaryChannel,radio.widthMHz,radio.centerChannel,RfCore.antennaFrame(radio)];
       })])]);
   }
 
@@ -2183,7 +2360,7 @@ const ChannelPlanner = (() => {
       const planningRadio=powered.get(ap.id) ?? {
         x:ap.x,y:ap.y,name:ap.name,id:ap.id,source:"project",extraLoss:0,
         height:ap.rf.heightM??project.rfSettings.assumedApHeightM,
-        power:planningEirp[band]??15,baseLoss:RfCore.freeSpaceAt1m(radio.frequencyMHz)
+        frame:RfCore.antennaFrame(radio),power:planningEirp[band]??15,baseLoss:RfCore.freeSpaceAt1m(radio.frequencyMHz)
       };
       results.push({ap,radio,auto,current,links:[],rf:planningRadio});
     }
@@ -2382,61 +2559,7 @@ const PairCoverage = (() => {
 })();
 
 const ApCatalog = (() => {
-  const checkedOn = "2026-12-02";
-  const defaultEirp = {"2.4":16, "5":20, "6":18};
-  const ciscoPower = "数据表的可配置发射功率档位上端为 23 dBm，实际档位取决于国家/地区、信道和软件。";
-  const arubaPower = "合计传导输出上限为 21 dBm，每链 18 dBm。内置天线峰值增益单列。";
-  const chinaPower = "射频输出为多链合计，天线字段采用厂商披露的等效增益。";
-  const entries = [
-    {id:"cisco-c9166i", brand:"Cisco", model:"Catalyst 9166I", standard:"Wi-Fi 6E",
-      bands:["2.4","5","6"], peak:[3,5,4], antenna:"内置全向",
-      details:ciscoPower,
-      url:"https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9166-series-access-points/catalyst-9166-series-access-points-ds.html"},
-    {id:"cisco-cw9176i", brand:"Cisco", model:"CW9176I", standard:"Wi-Fi 7",
-      bands:["2.4","5","6"], peak:[5,5,6], antenna:"内置全向",
-      details:ciscoPower+" 频段可用性取决于本机射频模式。",
-      url:"https://www.cisco.com/site/us/en/products/collateral/networking/wireless/access-points/wireless-9176-series-access-points-ds.html"},
-    {id:"meraki-cw9164i-mr", brand:"Meraki", model:"CW9164I-MR", standard:"Wi-Fi 6E",
-      bands:["2.4","5","6"], peak:[3,5,4], antenna:"内置全向",
-      details:"此预设用于 Dashboard 管理的 SKU。厂商资料按地区、信道及电源条件列出可用频段。",
-      url:"https://documentation.meraki.com/Wireless/Product_Information/Overviews_and_Datasheets/CW9164_Datasheet"},
-    {id:"meraki-cw9174i", brand:"Meraki", model:"CW9174I", standard:"Wi-Fi 7",
-      bands:["2.4","5","6"], peak:[5,5,6], antenna:"内置全向",
-      details:"此预设用于 Dashboard 管理的配置。频段和发射功率受设备配置及地区限制。",
-      url:"https://www.cisco.com/site/us/en/products/collateral/networking/wireless/access-points/wireless-9174-series-access-points-ds.html"},
-    {id:"meraki-mr46", brand:"Meraki", model:"MR46", standard:"Wi-Fi 6", label:"存量设备",
-      bands:["2.4","5"], peak:[5.4,6], antenna:"内置",
-      details:"存量型号。实际工作功率可随 Meraki Auto RF 调整。",
-      url:"https://documentation.meraki.com/Wireless/Product_Information/Overviews_and_Datasheets/MR46_Datasheet"},
-    {id:"aruba-ap635", brand:"Aruba", model:"AP-635", standard:"Wi-Fi 6E",
-      bands:["2.4","5","6"], peak:[4.6,7,6.3], maxTx:[21,21,21], antenna:"内置下倾全向",
-      details:arubaPower,
-      url:"https://www.hpe.com/psnow/doc/a50002582enw.html"},
-    {id:"aruba-ap735", brand:"Aruba", model:"AP-735", standard:"Wi-Fi 7",
-      bands:["2.4","5","6"], peak:[5.1,5.5,5.3], maxTx:[21,21,21], antenna:"内置下倾全向",
-      details:arubaPower+" 使用 2.4/5/6 GHz 三频模式的天线数据。",
-      url:"https://www.hpe.com/ca/en/collaterals/collateral.a50009206enw.html"},
-    {id:"huawei-5762-12", brand:"Huawei", model:"AirEngine 5762-12", standard:"Wi-Fi 6",
-      bands:["2.4","5"], peak:[4,5], equivalent:[2,3], maxTx:[23,23], antenna:"内置智能天线",
-      details:chinaPower,
-      url:"https://e.huawei.com/marketingcloud/pep/asset/20000001/Material/1d1ecaee0ed1493789c142f1220e9b2c/M3T1A590N1061724798907006996/%E5%8D%8E%E4%B8%BAAirEngine%205762-12%E6%97%A0%E7%BA%BF%E6%8E%A5%E5%85%A5%E7%82%B9%E5%BD%A9%E9%A1%B5.pdf#page=10"},
-    {id:"huawei-6761-21", brand:"Huawei", model:"AirEngine 6761-21", standard:"Wi-Fi 6",
-      bands:["2.4","5"], peak:[4.5,5.5], equivalent:[2,3], maxTx:[26,26], antenna:"内置智能天线",
-      details:chinaPower,
-      url:"https://e.huawei.com/marketingcloud/pep/asset/20000001/Material/5cc85e4210084efbab99d9c965f08ef3/M3T1A590N1062668296518553897/Huawei%20AirEngine%206761-21%20_%20AirEngine%206761-21E%20Access%20Points%20Datasheet.pdf#page=10"},
-    {id:"huawei-6776-56tp", brand:"Huawei", model:"AirEngine 6776-56TP", standard:"Wi-Fi 7",
-      bands:["2.4","5"], peak:[4,5], maxTx:[23,null], antenna:"内置智能天线",
-      details:"硬件有一个 2.4 GHz 和两个 5 GHz 射频。官方 5 GHz 多链输出分别列出 23 和 26 dBm。预测按一个 5 GHz 射频计算。",
-      url:"https://e.huawei.com/marketingcloud/pep/asset/20000001/Material/872c87ad630e4e7497a78ce0b6c62cd6/M3T1A590N1186032622583447674/Huawei%20AirEngine%206776-56TP%20Access%20Point%20Datasheet.pdf#page=10"},
-    {id:"h3c-wa7338-hi", brand:"H3C", model:"WA7338-HI", standard:"Wi-Fi 7",
-      bands:["2.4","5","6"], peak:[4,5,5.6], equivalent:[2.8,3.5,4.1], maxTx:[23,23,26], antenna:"内置",
-      details:chinaPower+" 6 GHz 射频支持按配置切换至 5 GHz。",
-      url:"https://www.h3c.com/en/Products_and_Solutions/InterConnect/Wireless/Products/AP/Wi-Fi_7/Indoor/WA7338_HI/"},
-    {id:"h3c-wa7638", brand:"H3C", model:"WA7638", standard:"Wi-Fi 7",
-      bands:["2.4","5","6"], peak:[4,6,6], equivalent:[3,5,5], maxTx:[26,26,26], antenna:"内置",
-      details:chinaPower,
-      url:"https://www.h3c.com/en/Products_and_Solutions/InterConnect/Wireless/Products/AP/Wi-Fi_7/Indoor/WA7638/"}
-  ];
+  const {checkedOn, defaultEirp, entries} = ApData;
   const byId = new Map(entries.map(entry => [entry.id, entry]));
 
   function rfFor(entry, heightM = null) {
@@ -2454,7 +2577,7 @@ const ApCatalog = (() => {
         maxTxDbm:max, antenna:entry.antenna,
         note:condition+" 工作 EIRP 为预测起点。"+(band === "6" ? " 启用前核对地区、SKU 和射频模式。" : ""),
         sources:[{url:entry.url,label:entry.brand+" "+entry.model+" 官方规格",
-          fields,conditions:condition,checkedOn}]
+          fields,conditions:condition,checkedOn:entry.checkedOn??checkedOn}]
       });
     });
     return rf;
@@ -2529,7 +2652,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const aps = value.aps.map(ap => {
       const checked=fields(ap);
       const supplied=ap.rf??attachedAps.get(ap.id);
-      let rf=normalizeRf(value.schemaVersion===5 && !supplied?.radios
+      let rf=normalizeRf(value.schemaVersion===5 && !supplied?.radios && !supplied?.presetId
         ? {...ChannelPlanner.newRf(),...supplied} : supplied);
       if (value.schemaVersion<4 && !attachedAps.has(ap.id)) rf=ChannelPlanner.adoptUnconfigured(rf);
       return {...checked,...coords(ap),type:checked.type||ApCatalog.byId.get(rf.presetId)?.model||"",rf};
@@ -2698,6 +2821,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function makeRooms() {
+    if (!rooms.length) {
+      $("rooms-heading").textContent="底图说明";
+      $("rooms-tip").textContent="本图没有区域标注。图片上的墙线不会自动产生射频衰减，可用「组件」描绘墙体。";
+    }
     const groups = new Map();
     for (const room of rooms) {
       const kind = room.kind.startsWith("公共") || room.kind === "基础设施" ? "机房与公共动线" : room.kind;
@@ -2807,7 +2934,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (opening || loadFields) chooseCardSide(selected.type,item);
     const wire = selected.type === "wire";
-    $("edit-selected-radio").hidden=wire;
+    $("ap-property-actions").hidden=wire;
+    $("copy-ap-properties").disabled=wire || project.aps.length < 2;
     $("type-label").hidden=$("edit-type").hidden=!wire && !!item.rf.presetId;
     $("selection-title").textContent = wire ? "布线属性" : "AP 属性";
     $("type-label").textContent = wire ? "线缆类型" : "自定义型号";
@@ -2879,8 +3007,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderScale() {
     const control=$("scale-calibrate");
-    control.textContent=project.scaleCalibrated?(project.scaleReference?"比例估算":"比例已校准"):"比例待校准";
-    control.title=project.scaleReference||"用图上的两点校准实际距离";
+    const picking=mode==="calibrate";
+    control.setAttribute("aria-pressed",String(picking));
+    control.textContent=picking ? (pointsToCalibrate.length?"选择终点":"选择起点")+" · 取消"
+      : project.scaleCalibrated?(project.scaleReference?"比例估算":"比例已校准"):"待校准 · 选两点";
+    if (picking) $("mode-tip").textContent=pointsToCalibrate.length
+      ? "已选起点。点击终点，再输入实际距离（米）。按 Esc 取消。"
+      : "点击已知长度的起点。按 Esc 取消。";
+    control.title=picking?"取消本次校准":project.scaleReference||"用图上的两点校准实际距离";
     control.classList.toggle("scale-pending",!project.scaleCalibrated || !!project.scaleReference);
     const marks=$("calibration-points");
     marks.replaceChildren(...pointsToCalibrate.map(point=>svg("circle",{
@@ -2912,7 +3046,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  $("scale-calibrate").addEventListener("click",()=>setMode("calibrate"));
+  function toggleCalibration() {
+    setMode(mode==="calibrate"?"select":"calibrate");
+    map.focus({preventScroll:true});
+  }
+  $("scale-calibrate").addEventListener("click",toggleCalibration);
+  $("guide-calibrate").addEventListener("click",toggleCalibration);
   $("scale-cancel").addEventListener("click",()=>$("scale-dialog").close());
   $("scale-dialog").addEventListener("close",()=>{ if (mode==="calibrate") setMode("select"); });
   $("scale-form").addEventListener("submit",event=>{
@@ -2984,6 +3123,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     selected = {type: "ap", id: ap.id, inspect:false};
     setTab("objects");
     render();
+    $("mode-tip").textContent="可继续摆放。点击 AP 选型号，按 Esc 结束。"+(project.scaleCalibrated?"点击「覆盖预测」查看估算。":"校准比例后可预测覆盖。");
   }
 
   function addPoint(p, orthogonal) {
@@ -3232,7 +3372,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const blob = await new Promise((resolve) => surface.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("无法生成图片。");
       download(baseName + ".png", blob);
-      notice("已下载 2676 × 2092 PNG。");
+      notice("已生成 "+surface.width+" × "+surface.height+" PNG。");
     } catch {
       notice("PNG 导出失败，可改用高清 SVG。");
     } finally { URL.revokeObjectURL(url); }
@@ -3465,7 +3605,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     return {
       enabled:bool(data.enabled,false,"频段启用状态"),
       frequencyMHz:numberIn(data.frequencyMHz,min,max,"中心频率",defaults.frequencyMHz),
-      mode:option(data.mode,["eirp","conducted"],"eirp","功率输入方式"),
+      mode:option(data.mode,Object.keys(RfCore.powerModes),"eirp","功率输入方式"),
+      eirpMw:numberIn(data.eirpMw,.001,3162277.66017,"工作 EIRP (mW)"),
+      txMw:numberIn(data.txMw,.001,1000000,"射频输出 (mW)"),
+      referenceDbm:numberIn(data.referenceDbm,-30,60,"参考传导输出"),
+      backoffDb:numberIn(data.backoffDb,0,60,"回退量"),
+      pattern:option(data.pattern,["omni","directional"],"omni","方向图"),
+      azimuthDeg:numberIn(data.azimuthDeg,0,360,"方位角",defaults.azimuthDeg),
+      downtiltDeg:numberIn(data.downtiltDeg,-90,90,"下倾角",defaults.downtiltDeg),
+      horizontalBeamwidthDeg:numberIn(data.horizontalBeamwidthDeg,1,360,"水平波宽",defaults.horizontalBeamwidthDeg),
+      verticalBeamwidthDeg:numberIn(data.verticalBeamwidthDeg,1,180,"垂直波宽",defaults.verticalBeamwidthDeg),
+      maxAttenuationDb:numberIn(data.maxAttenuationDb,0,60,"方向衰减上限",defaults.maxAttenuationDb),
       eirpDbm:numberIn(data.eirpDbm,-30,65,"工作 EIRP"),
       txDbm:numberIn(data.txDbm,-30,60,"射频输出"),
       gainDbi:numberIn(data.gainDbi,-20,40,"天线增益"),
@@ -3601,7 +3751,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         bssid:txt(measurement.bssid,36,"BSSID"), band,
         frequencyMHz:numberIn(measurement.frequencyMHz,...range,"测量频率"),
         txDbm:numberIn(measurement.txDbm,-30,65,"测量功率"),
-        powerMode:option(measurement.powerMode,["eirp","conducted"],null,"测量功率方式"),
+        powerMode:option(measurement.powerMode,Object.keys(RfCore.powerModes),null,"测量功率方式"),
         device:txt(measurement.device,100,"测量终端"),
         receiverHeightM:numberIn(measurement.receiverHeightM,.2,20,"采样高度"),
         rssiDbm:numberIn(measurement.rssiDbm,-140,30,"实测 RSSI"),
@@ -3632,7 +3782,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       calibration:normalizeCalibration(value.calibration??carry?.calibration), ...normalizeInterference(value,carry)};
   }
 
+  let draftRevision = 0;
   function saveLocal() {
+    draftRevision += 1;
     bridge()?.changed(FloorLayout.id);
   }
 
@@ -3952,6 +4104,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const ticks=element("div","","heat-ticks");
     ticks.replaceChildren(...breaks.map(value=>element("span",String(value))));
     legend.replaceChildren(scale,ticks);
+    if (RfCore.excluded.length) {
+      legend.append(element("p","灰纹＝覆盖排除区，未采样","heat-scope-key heat-excluded-key"));
+    }
+    legend.append(element("p",project.rfSettings.showWeakOnly ?
+      "白底也用于隐藏已达门限的网格；覆盖范围外留白。" :
+      "覆盖范围外留白；采样网格的信号强弱按色阶显示。","heat-scope-key"));
   }
 
   function renderWallLayer() {
@@ -3991,7 +4149,50 @@ document.addEventListener("DOMContentLoaded", async () => {
       project.aps.map(({id,name,x,y,rf})=>({id,name,x,y,rf})),propagationObstacles(project)]);
   }
 
+  function showCoverage() {
+    if (mode==="ap") setMode("select");
+    setTab("rf-panel");
+    $("rf-panel").scrollTop=0;
+    if (heatWorld?.radios.length && !project.rfSettings.visible) setRfSettings({visible:true});
+    else renderRf();
+    const target=!project.scaleCalibrated?"rf-calibrate":!project.aps.length?"rf-add-ap":"rf-show";
+    $(target).focus({preventScroll:true});
+    if (matchMedia("(max-width:929px)").matches) $("rf-panel").scrollIntoView({block:"start"});
+  }
+  $("guide-coverage").addEventListener("click",showCoverage);
+  $("coverage").addEventListener("click",showCoverage);
+
+  function renderGuide() {
+    const {band,visible}=project.rfSettings, count=project.aps.length;
+    const pending=!project.scaleCalibrated, estimated=!!project.scaleReference;
+    const available=heatWorld?.radios.length??0;
+    const active=available>0 && visible && !!heatImage;
+    const picking=mode==="calibrate";
+    const next=picking || (pending && mode!=="ap") ? "guide-calibrate"
+      : !count || mode==="ap" ? "guide-place" : "guide-coverage";
+    for (const id of ["guide-calibrate","guide-place","guide-coverage"]) {
+      $(id).closest(".guide-row").classList.toggle("current",id===next);
+      $(id).className=id===next?"primary":"outline";
+    }
+    $("guide-calibrate").textContent=picking?"取消":pending?"开始校准":"重新校准";
+    $("guide-scale").textContent=pending?"待校准":estimated?"比例估算":"已校准";
+    $("guide-aps").textContent=count?"已放置 "+count+" 台":"尚未放置";
+    $("guide-rf").textContent=pending?(count?"校准后可用":"需校准并放置 AP")
+      : !count?"需先放置 AP":!available?"本视图无可用 AP"
+      : bandLabel(band)+" · "+(active?"RF 估算":visible?"计算中":"可预览");
+    $("guide-coverage").textContent=available&&!visible?"显示覆盖":"查看射频";
+    $("coverage-label").textContent=active?bandLabel(band)+" · RF 估算":"覆盖预测";
+    $("coverage").classList.toggle("showing",active);
+    $("guide-note").textContent=picking?"依次点击图上两个已知间距的点，再输入实际距离（米）。"
+      : pending?"找一段已知长度，用两端点校准比例。可以先摆放 AP，校准后再看覆盖。"
+      : estimated?"比例估算依据为「"+project.scaleReference+"」。覆盖为 RF 估算，建议用已知距离重新校准。"
+      : !count?"点击「放置 AP」，再点图纸。可连续摆放，按 Esc 结束。"
+      : !available?"请核对 AP 是否在覆盖区内，再检查频段和工作功率。"
+      : "覆盖来自 RF 模型估算，需现场实测复核。点击图中 AP 可更换型号。";
+  }
+
   function heatStatus(text,ready=false) {
+    renderGuide();
     const element=$("rf-summary");
     element.dataset.ready=String(ready);
     element.textContent=text;
@@ -4005,15 +4206,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     layer.replaceChildren(shape);
   }
 
+  function drawCoverageExclusions() {
+    const layer=$("rf-exclusion-layer");
+    layer.replaceChildren();
+    if (!project.rfSettings.visible || !project.scaleCalibrated) return;
+    const bounds=RfCore.footprint;
+    for (const [left,top,right,bottom] of RfCore.excluded) {
+      const x=Math.max(left,bounds.left), y=Math.max(top,bounds.top);
+      const width=Math.min(right,bounds.right)-x, height=Math.min(bottom,bounds.bottom)-y;
+      if (width<=0 || height<=0) continue;
+      layer.append(svg("rect",{x,y,width,height,fill:"url(#rf-exclusion-pattern)",stroke:"#64748b",
+        "stroke-width":.65,"stroke-dasharray":"2 2"}));
+    }
+  }
+
   function heatResultText(info) {
     const settings=project.rfSettings;
     const area=info.samples?Math.round(100*info.above/info.samples):0;
     const assumed=heatWorld.radios.filter(ap=>ap.radio.status==="assumed" || ap.heightAssumed).length;
     const uncertain=heatWorld.walls.filter(wall=>wall.fallback||wall.status==="assumed").length;
-    return bandLabel(settings.band)+" · "+info.aps+" 个 AP · "+area+"% 网格达到 "+settings.threshold+" dBm"+
+    const rate=info.samples ? "纳入计算的网格中 "+area+"% 达到 "+settings.threshold+" dBm" : "无纳入计算的网格";
+    return "RF 估算 · "+bandLabel(settings.band)+" · "+info.aps+" 个 AP · "+rate+
       (project.scaleReference?"\n比例估算依据："+project.scaleReference:"")+
       (assumed||uncertain?"\n含 "+assumed+" 个 AP、"+uncertain+" 段障碍的规划假设。":"")+
-      (settings.showWeakOnly?"\n仅显示低于门限的区块。":"");
+      (settings.showWeakOnly?"\n只显示低于门限的网格，达标网格已隐藏。":"");
   }
 
   function startHeat() {
@@ -4033,7 +4249,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     drawHeatImage();
     if (!heatWorld.radios.length) {
-      heatStatus("请先放置 AP，并填写该频段的工作功率。");
+      heatStatus(project.aps.length?"本视图无可用 AP。请检查覆盖区、所选 AP、频段和工作功率。":"请先在图上放置 AP。");
       return;
     }
     if (!settings.visible) {
@@ -4044,7 +4260,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       heatStatus(heatResultText(heatInfo),true);
       return;
     }
-    if (heatInProgress) return;
+    if (heatInProgress) { renderGuide(); return; }
     heatInProgress=true;
     heatStatus("正在生成预测热力图…");
     const world=heatWorld, currentToken=heatToken, colorValues=RfCore.colors.map(color=>
@@ -4095,7 +4311,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const generic=radio?.note===ChannelPlanner.planningNote && power===ChannelPlanner.planningEirp[band];
       const basis=radio?.status==="confirmed"?"已核对":generic?"通用室内假设":"规划假设";
       const summary=!RfCore.within(ap)?"室内范围外":
-        power!==null?dBm(power)+" EIRP · "+basis:
+        power!==null?dBm(power)+" EIRP · "+basis+(radio.pattern==="directional"?" · 定向 "+radio.azimuthDeg+"°":""):
         (radio?.enabled?"缺工作功率":"未启用");
       const button=element("button","","radio-row");
       button.type="button"; button.dataset.radioAp=ap.id;
@@ -4110,6 +4326,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("rf-show").checked=settings.visible && project.scaleCalibrated;
     $("rf-show").disabled=$("sample-mode").disabled=!project.scaleCalibrated;
     $("rf-calibrate").hidden=project.scaleCalibrated;
+    $("rf-calibrate").textContent=mode==="calibrate"?"取消校准":"校准比例";
     $("rf-add-ap").hidden=!project.scaleCalibrated || project.aps.length>0;
     for (const option of $("rf-band").options) option.disabled=!ChannelPlanner.includesBand(project,option.value);
     $("rf-band").value=settings.band;
@@ -4145,6 +4362,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderLegend();
     renderRadioRows();
     renderWallLayer();
+    drawCoverageExclusions();
     startHeat();
     renderReading();
     renderInterference();
@@ -4158,10 +4376,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function sampleAt(point) {
     if (!project.scaleCalibrated) return;
-    if (!RfCore.inCoverage(point)) {
+    const scope=RfCore.coverageStatus(point);
+    if (scope!=="sample") {
       lastSample=null;
       renderReading();
-      $("rf-reading").hidden=false; $("rf-reading").textContent="该点位于室内覆盖分析范围之外。";
+      $("rf-reading").hidden=false;
+      $("rf-reading").textContent=scope==="excluded" ?
+        "该点位于覆盖排除区，未计算信号，也不计入覆盖率。" : "该点位于覆盖分析范围之外。";
       return;
     }
     lastSample=clamp(point);
@@ -4185,6 +4406,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       element("strong",dBm(result.dbm)+" · "+result.ap.name),
       element("p",bandLabel(project.rfSettings.band)+" · "+(result.dbm>=threshold?"达到":"低于")+" "+threshold+" dBm 门限"),
       element("p","距离 "+result.distance.toFixed(1)+" m · 距离损耗 "+db(result.distanceLoss)),
+      ...(result.ap.frame ? [element("p","发射方向衰减 "+db(result.antennaLoss))] : []),
       element("p","障碍损耗 "+db(result.wallLoss)+(wallLabels.length?" · "+wallLabels.join("、"):"")),
       element("p","工作 EIRP "+dBm(result.ap.power)+(result.ap.radio.status==="assumed"?"（规划假设）":"")+
         (result.ap.heightAssumed?" · AP 高度采用模型默认值":""))
@@ -4195,19 +4417,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     drawing.querySelectorAll("#rf-wall-layer, #rf-sample-layer, #wall-draft, #component-draft, #component-review-layer, .component-hit, #photo-layer, #calibration-points")
       .forEach(layer=>layer.remove());
     const group=drawing.querySelector("#rf-heat-layer");
-    if (!group?.querySelector("image")) { group?.remove(); return; }
+    const hasHeat=!!group?.querySelector("image");
+    const hasMask=!!drawing.querySelector("#rf-exclusion-layer rect");
+    if (!hasHeat) group?.remove();
+    if (!hasHeat && !hasMask) return;
     const {breaks,threshold,band,apId,showWeakOnly}=project.rfSettings;
+    const height=hasHeat && hasMask ? 40 : 29;
     const exportLegend=svg("g",{class:"rf-export-legend","aria-label":"预测下行信号图例",
-      transform:"translate("+(frame.x+frame.width-467-500)+" "+(frame.y+frame.height-44-782)+")"});
-    exportLegend.append(svg("rect",{x:500,y:782,width:446,height:29,rx:2,fill:"#fff",stroke:"#d9e4e5","stroke-width":".65"}));
+      transform:"translate("+(frame.x+frame.width-467-500)+" "+(frame.y+frame.height-height-15-782)+")"});
+    exportLegend.append(svg("rect",{x:500,y:782,width:446,height,rx:2,fill:"#fff",stroke:"#d9e4e5","stroke-width":".65"}));
     const name=(apId?findAp(apId)?.name:"最强 AP")??"";
-    const label="预测下行信号  "+bandLabel(band)+"  "+name.slice(0,24)+"  ·  门限 "+threshold+" dBm"+(showWeakOnly?"  ·  只显示低于门限":"");
-    exportLegend.append(svg("text",{x:506,y:792,class:"rf-export-title"},label));
-    RfCore.colors.forEach((color,index)=>{
+    const label=(project.scaleReference?"比例估算 · ":"")+"RF 估算  "+bandLabel(band)+"  "+name.slice(0,24)+"  ·  门限 "+threshold+" dBm"+(showWeakOnly?"  ·  只显示低于门限":"");
+    exportLegend.append(svg("text",{x:506,y:792,class:"rf-export-title"},hasHeat?label:"覆盖分析范围"));
+    if (hasHeat) RfCore.colors.forEach((color,index)=>{
       const x=506+index*72.5;
       exportLegend.append(svg("rect",{x,y:797,width:12,height:7,fill:color}),
         svg("text",{x:x+15,y:803,class:"rf-export-label"},scaleLabel(breaks,index)));
     });
+    if (hasMask) {
+      const y=hasHeat?808:797;
+      exportLegend.append(svg("rect",{x:506,y,width:12,height:7,fill:"url(#rf-exclusion-pattern)",stroke:"#64748b","stroke-width":.5}),
+        svg("text",{x:521,y:y+6,class:"rf-export-label"},"覆盖排除区 · 未采样"));
+    }
     drawing.querySelector("#sheet").append(exportLegend);
   }
 
@@ -4229,7 +4460,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("rf-opacity").addEventListener("change",event=>setRfSettings({opacity:Number(event.target.value)}));
     $("rf-weak").addEventListener("change",event=>setRfSettings({showWeakOnly:event.target.checked}));
     $("show-walls").addEventListener("change",()=>{renderWallLayer();bridge()?.viewChanged(FloorLayout.id);});
-    $("rf-calibrate").addEventListener("click",()=>setMode("calibrate"));
+    $("rf-calibrate").addEventListener("click",toggleCalibration);
     $("add-wall").addEventListener("click",()=>{setMode("wall");map.focus({preventScroll:true});});
     $("edit-selected-radio").addEventListener("click",()=>{
       if (selected?.type==="ap") openRadio(selected.id,project.rfSettings.band);
@@ -4251,10 +4482,71 @@ document.addEventListener("DOMContentLoaded", async () => {
     return link;
   }
 
+  const extraPowerFields = [
+    {key:"eirpMw", label:"工作 EIRP (mW)", limits:[.001,3162277.66017], mode:"eirpMw"},
+    {key:"txMw", label:"传导输出 (mW)", limits:[.001,1000000], mode:"conductedMw"},
+    {key:"referenceDbm", label:"参考传导输出 (dBm)", limits:[-30,60], mode:"backoff"},
+    {key:"backoffDb", label:"功率回退 (dB)", limits:[0,60], mode:"backoff"}
+  ];
+  const patternFields = [
+    {key:"azimuthDeg", label:"方位角 (°)", limits:[0,360]},
+    {key:"downtiltDeg", label:"下倾角 (°)", limits:[-90,90]},
+    {key:"horizontalBeamwidthDeg", label:"水平波宽 (°)", limits:[1,360]},
+    {key:"verticalBeamwidthDeg", label:"垂直波宽 (°)", limits:[1,180]},
+    {key:"maxAttenuationDb", label:"方向衰减上限 (dB)", limits:[0,60]}
+  ];
+  const extraRadioFields = [...extraPowerFields,...patternFields];
+
+  function buildRadioInputs() {
+    for (const [value,label] of Object.entries(RfCore.powerModes)) {
+      $("radio-mode").add(new Option(label,value));
+    }
+    for (const {key,label,limits,mode} of extraRadioFields) {
+      const field=element("div","","field");
+      const title=element("label",label);
+      const input=element("input","");
+      input.id="radio-"+key;
+      title.htmlFor=input.id;
+      input.type="number";
+      input.step="any";
+      [input.min,input.max]=limits;
+      if (mode) field.dataset.powerMode=mode;
+      else input.placeholder=String(RfCore.antennaDefaults[key]);
+      field.append(title,input);
+      $(mode?"radio-power-fields":"radio-pattern-fields").append(field);
+    }
+  }
+
   function showRadioMode() {
-    const conducted=$("radio-mode").value==="conducted";
-    $("eirp-field").hidden=conducted;
-    document.querySelectorAll(".conducted").forEach(block=>{block.hidden=!conducted;});
+    const mode=$("radio-mode").value;
+    for (const field of $("radio-form").querySelectorAll("[data-power-mode]")) {
+      field.hidden=!field.dataset.powerMode.split(" ").includes(mode);
+      field.querySelector("input").disabled=field.hidden;
+    }
+    const directional=$("radio-pattern").value==="directional";
+    $("radio-pattern-fields").hidden=!directional;
+    $("radio-pattern-note").hidden=!directional;
+    for (const {key} of patternFields) $("radio-"+key).disabled=!directional;
+  }
+
+  function previewPower() {
+    if (!radioEdit) return;
+    showRadioMode();
+    const summary=$("radio-summary");
+    try {
+      const radio=readRadio();
+      const power=RfCore.eirp(radio);
+      const tx=RfCore.conductedPower(radio);
+      if (!radio.enabled) summary.textContent="此频段未启用。";
+      else if (power===null) summary.textContent="待配置 · 请补齐工作功率和所需的天线增益。";
+      else {
+        const warning=tx!==null && radio.maxTxDbm!==null && tx>radio.maxTxDbm
+          ? " · 输出超过所填厂商上限，请复核" : "";
+        summary.textContent="预测 EIRP "+dBm(power)+(tx===null?"（已含增益和损耗）":" · 传导输出 "+dBm(tx))+warning;
+      }
+    } catch (error) {
+      summary.textContent=error.message;
+    }
   }
 
   function displayRadio(band) {
@@ -4270,6 +4562,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     syncChannelMode();
     setInput("radio-status",radio.status);
     setInput("radio-mode",radio.mode);
+    setInput("radio-pattern",radio.pattern);
+    for (const {key} of extraRadioFields) setInput("radio-"+key,radio[key]);
     setInput("radio-eirp",radio.eirpDbm);
     setInput("radio-tx",radio.txDbm);
     setInput("radio-gain",radio.gainDbi);
@@ -4279,11 +4573,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setInput("radio-conditions",radio.note);
     setInput("radio-source",radio.sources[0]?.url);
     $("radio-sources").replaceChildren(...radio.sources.map(source=>linkText(source.label||"设备资料",source.url)));
-    showRadioMode();
-    const power=RfCore.eirp(radio);
-    $("radio-summary").textContent=power===null?
-      (radio.enabled ? "填入完整工作功率后参与预测。" : "此频段未启用。"):
-      "此频段预测使用 "+dBm(power)+" EIRP。";
+    previewPower();
   }
 
   function openRadio(id,band) {
@@ -4308,6 +4598,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       radio.sources.slice(1);
     return normalizeRadio({enabled:$("radio-on").checked,frequencyMHz:optNumber("radio-frequency"),
       status:$("radio-status").value,mode:$("radio-mode").value,eirpDbm:optNumber("radio-eirp"),
+      pattern:$("radio-pattern").value,
+      ...Object.fromEntries(extraRadioFields.map(({key})=>[key,optNumber("radio-"+key)])),
       txDbm:optNumber("radio-tx"),gainDbi:optNumber("radio-gain"),
       feederLossDb:optNumber("radio-feeder"),maxTxDbm:optNumber("radio-max"),
       antenna:$("radio-antenna").value.trim(),note:$("radio-conditions").value.trim(),sources,
@@ -4476,7 +4768,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("wall-material").replaceChildren(...Object.entries(RfCore.materials).map(([key,record])=>new Option(record.label,key)));
     $("radio-dialog").addEventListener("close",()=>{radioEdit=null;});
     $("radio-band").addEventListener("change",radioSwitch);
-    $("radio-mode").addEventListener("change",showRadioMode);
+    buildRadioInputs();
+    $("radio-form").addEventListener("input",event=>{
+      if (event.target.id!=="radio-band") previewPower();
+    });
     $("radio-form").addEventListener("submit",saveRadio);
     $("open-rf-settings").addEventListener("click",openSettings);
     $("settings-form").addEventListener("submit",saveSettings);
@@ -4527,7 +4822,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     openPresetHeat(project.rfSettings, ap);
     commit(before);
     render();
-    notice("已应用 "+entry.model+"，正在显示 "+bandLabel(project.rfSettings.band)+" 覆盖预测。");
+    const summary=!project.scaleCalibrated ? "比例待校准，暂不显示覆盖。"
+      : heatWorld?.radios.length && project.rfSettings.visible ? bandLabel(project.rfSettings.band)+" 覆盖为 RF 估算。"
+      : "请检查规划频段和工作功率。";
+    notice("已应用 "+entry.model+"。"+summary);
   }
 
   function fillPresetModels(model, brand, id = "") {
@@ -4674,11 +4972,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     {key:"primaryChannel", label:"主信道", limits:[1,233]},
     {key:"widthMHz", label:"带宽 MHz", channelWidth:true},
     {key:"centerChannel", label:"中心信道", limits:[1,233]},
-    {key:"mode", label:"功率口径", choices:[["eirp","EIRP"],["conducted","传导输出 + 增益 − 损耗"]]},
+    {key:"mode", label:"功率口径", choices:Object.entries(RfCore.powerModes)},
     {key:"eirpDbm", label:"工作 EIRP dBm", limits:[-30,65]},
     {key:"txDbm", label:"传导输出 dBm", limits:[-30,60]},
     {key:"gainDbi", label:"天线增益 dBi", limits:[-20,40]},
     {key:"feederLossDb", label:"馈线损耗 dB", limits:[0,40]},
+    ...extraPowerFields,
+    {key:"maxTxDbm", label:"厂商最大输出 dBm", limits:[0,60]},
+    {key:"pattern", label:"发射方向图", choices:[["omni","等效全向"],["directional","定向估算"]]},
+    ...patternFields,
     {key:"status", label:"参数状态", choices:[["assumed","规划假设"],["confirmed","已核对"]]}
   ];
 
@@ -4955,6 +5257,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function initSelection() {
     $("close-inspector").addEventListener("click",closeObjectCard);
+    $("copy-ap-properties").addEventListener("click",openApCopy);
+    $("copy-ap-form").addEventListener("change",refreshApCopy);
+    $("copy-ap-form").addEventListener("submit",applyApCopy);
+    $("copy-ap-all").addEventListener("click",()=>{
+      const targets=[...$("copy-ap-targets").querySelectorAll("input")];
+      const checked=targets.some(input=>!input.checked);
+      for (const input of targets) input.checked=checked;
+      refreshApCopy();
+    });
+    $("copy-ap-dialog").addEventListener("close",event=>{
+      if (!event.currentTarget.open) apCopySourceId="";
+    });
   }
 
   function exportProfiles() {
@@ -4966,7 +5280,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         "Set presetId to an ID in presetCatalog to initialize radio defaults; omit radios to use those defaults, or send only desired band overrides. " +
         "Omit model to use the preset model name. Set presetId to an empty string to detach the preset while keeping settings. " +
         "For a new AP, edit the project JSON and set aps[].rf.presetId and optional radios. " +
-        "Manufacturer maxTxDbm is reference-only. Use working mode eirp or conducted. Frequencies are MHz and height is m, null uses the plan default. " +
+        "maxTxDbm is reference-only. Set mode to eirp (eirpDbm), eirpMw (eirpMw), conducted (txDbm), conductedMw (txMw), or backoff (referenceDbm minus backoffDb). " +
+        "The last three require gainDbi and subtract feederLossDb. Use pattern omni or directional with azimuthDeg clockwise from plan up, downtiltDeg from horizontal, horizontalBeamwidthDeg, verticalBeamwidthDeg and maxAttenuationDb. Frequencies are MHz and height is m, null uses the plan default. " +
         "Sources use url, label, fields, conditions and checkedOn.",
       planningEirpDbm:ApCatalog.defaultEirp,
       presetCatalog:ApCatalog.entries.map(({id,brand,model,standard,bands,url})=>({presetId:id,brand,model,standard,bands,url})),
@@ -4979,15 +5294,150 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dictionary={enabled:"启用",frequencyMHz:"传播频率 MHz",channelMode:"信道规划",primaryChannel:"主信道",widthMHz:"带宽 MHz",
       centerChannel:"中心信道",mode:"功率口径",eirpDbm:"工作 EIRP dBm",
       txDbm:"射频输出 dBm",gainDbi:"天线增益 dBi",feederLossDb:"馈线损耗 dB",maxTxDbm:"厂商最大输出 dBm",
-      antenna:"天线类型",status:"参数状态",note:"适用条件",sources:"资料来源"};
+      ...Object.fromEntries(extraRadioFields.map(({key,label})=>[key,label])),
+      pattern:"发射方向图",antenna:"天线类型",status:"参数状态",note:"适用条件",sources:"资料来源"};
     function display(value) {
       if (Array.isArray(value)) return value.map(source=>source.label||source.url).join("、") || "无";
       if (value===null || value==="") return "空";
       if (value===true || value===false) return value?"是":"否";
-      return ({assumed:"规划假设",confirmed:"已核对",auto:"自动",manual:"手动",eirp:"EIRP",conducted:"发射功率 + 增益 − 馈线损耗"})[value] ?? String(value);
+      return ({assumed:"规划假设",confirmed:"已核对",auto:"自动",manual:"手动",...RfCore.powerModes,omni:"等效全向",directional:"定向估算"})[value] ?? String(value);
     }
     return Object.entries(dictionary).filter(([key])=>JSON.stringify(before[key])!==JSON.stringify(after[key]))
       .map(([key,label])=>label+" "+display(before[key])+" → "+display(after[key]));
+  }
+
+  const copyPowerInputs={
+    eirp:["eirpDbm"], eirpMw:["eirpMw"], conducted:["txDbm"],
+    conductedMw:["txMw"], backoff:["referenceDbm","backoffDb"]
+  };
+  const copyWorkingKeys=["enabled","mode","feederLossDb","pattern","azimuthDeg","downtiltDeg",
+    "horizontalBeamwidthDeg","verticalBeamwidthDeg","maxAttenuationDb"];
+  const copyModelKeys=["gainDbi","maxTxDbm","antenna","sources","note"];
+  const copyChannelKeys=["frequencyMHz","primaryChannel","widthMHz","centerChannel","channelMode"];
+
+  function copyApProperties(source,target,fields) {
+    const next=structuredClone(target);
+    if (fields.has("model")) {
+      next.type=source.type;
+      next.rf.presetId=source.rf.presetId;
+    }
+    if (fields.has("height")) next.rf.heightM=source.rf.heightM;
+    if (fields.has("note")) next.note=source.note;
+    if (!["model","radio","channel"].some(field=>fields.has(field))) return next;
+    const model=ApCatalog.byId.get(next.rf.presetId);
+    for (const band of RfCore.bands) {
+      const from=source.rf.radios[band], before=target.rf.radios[band];
+      const radio=next.rf.radios[band];
+      if (fields.has("model")) {
+        for (const key of copyModelKeys) radio[key]=structuredClone(from[key]);
+      }
+      if (fields.has("radio")) {
+        for (const key of [...copyWorkingKeys,...copyPowerInputs[from.mode]]) radio[key]=from[key];
+      }
+      if (fields.has("channel") && from.enabled) {
+        if (ChannelPlanner.mode(from)==="manual") {
+          if (!InterferenceCore.spectrum(band,from)) throw new Error(bandLabel(band)+" 的源 AP 手工信道不完整。");
+          for (const key of copyChannelKeys) radio[key]=from[key];
+        } else if (ChannelPlanner.mode(before)==="manual") {
+          Object.assign(radio,{channelMode:"auto",primaryChannel:null,widthMHz:null,centerChannel:null});
+        }
+      }
+      if ((fields.has("model") || fields.has("radio")) &&
+          radio.enabled && model && !model.bands.includes(band)) {
+        throw new Error(model.model+" 不支持 "+bandLabel(band)+"，请调整复制内容或目标。");
+      }
+      const normalized=normalizeRadio(radio,band);
+      if (fields.has("radio") && normalized.enabled && RfCore.eirp(normalized)===null) {
+        throw new Error(bandLabel(band)+" 缺少计算工作功率所需的参数。");
+      }
+      if (JSON.stringify(before)!==JSON.stringify(normalized)) normalized.status="assumed";
+      next.rf.radios[band]=normalized;
+    }
+    return next;
+  }
+
+  let apCopySourceId="";
+  function openApCopy() {
+    const source=selected?.type==="ap" ? findAp(selected.id) : null;
+    if (!source || project.aps.length<2) return;
+    apCopySourceId=source.id;
+    $("copy-ap-form").reset();
+    $("copy-ap-source").textContent="来源 · "+source.name+(source.type?" · "+source.type:"");
+    const targets=project.aps.filter(ap=>ap.id!==source.id).map(ap=>{
+      const label=element("label","","toggle-control");
+      const input=element("input","");
+      input.type="checkbox";
+      input.value=ap.id;
+      label.append(input,element("span",ap.name+(ap.type?" · "+ap.type:"")));
+      return label;
+    });
+    $("copy-ap-targets").replaceChildren(...targets);
+    refreshApCopy();
+    $("copy-ap-dialog").showModal();
+  }
+
+  function refreshApCopy() {
+    const list=$("copy-ap-targets"), preview=$("copy-ap-preview");
+    const targets=[...list.querySelectorAll("input:checked")];
+    const fields=new Set([...$("copy-ap-form").querySelectorAll('[name="copy-ap-field"]:checked')].map(input=>input.value));
+    const source=findAp(apCopySourceId);
+    $("copy-ap-all").textContent=targets.length===list.childElementCount?"清除选择":"全选";
+    $("copy-ap-error").textContent="";
+    $("copy-ap-status").textContent=targets.length?"已选 "+targets.length+" 个目标 AP":"请勾选一个或多个目标 AP。";
+    $("copy-ap-apply").disabled=true;
+    preview.replaceChildren();
+    if (!source || !targets.length || !fields.size) return null;
+    const updates=new Map(), entries=[];
+    for (const {value:id} of targets) {
+      const currentAp=findAp(id);
+      if (!currentAp || id===source.id) return null;
+      let next;
+      try { next=copyApProperties(source,currentAp,fields); }
+      catch (error) {
+        $("copy-ap-error").textContent=currentAp.name+" · "+error.message;
+        return null;
+      }
+      const notes=[];
+      if (currentAp.type!==next.type) notes.push("型号 "+(currentAp.type||"空")+" → "+(next.type||"空"));
+      if (currentAp.rf.presetId!==next.rf.presetId) {
+        notes.push("型号预设 "+(currentAp.rf.presetId||"自定义")+" → "+(next.rf.presetId||"自定义"));
+      }
+      if (currentAp.rf.heightM!==next.rf.heightM) {
+        const height=value=>value===null?"图纸默认":value+" m";
+        notes.push("高度 "+height(currentAp.rf.heightM)+" → "+height(next.rf.heightM));
+      }
+      if (currentAp.note!==next.note) notes.push("备注 "+(currentAp.note||"空")+" → "+(next.note||"空"));
+      for (const band of RfCore.bands) {
+        notes.push(...profileFields(currentAp.rf.radios[band],next.rf.radios[band]).map(note=>bandLabel(band)+" · "+note));
+      }
+      if (!notes.length) continue;
+      updates.set(id,next);
+      const details=element("details","");
+      details.open=targets.length===1;
+      const detailsList=element("ul","");
+      detailsList.append(...notes.map(note=>element("li",note)));
+      details.append(element("summary",currentAp.name+" · "+notes.length+" 项变化"),detailsList);
+      entries.push(details);
+    }
+    $("copy-ap-status").textContent="已选 "+targets.length+" 个目标 AP · "+updates.size+" 个有变化"+
+      (updates.size ? " · 应用后可一次撤销。" : "。");
+    preview.replaceChildren(...entries);
+    $("copy-ap-apply").disabled=!updates.size;
+    return updates;
+  }
+
+  function applyApCopy(event) {
+    event.preventDefault();
+    const updates=refreshApCopy();
+    if (!updates?.size) return;
+    const before=project;
+    const incoming=structuredClone(before);
+    incoming.aps=incoming.aps.map(ap=>updates.get(ap.id)??ap);
+    project=incoming;
+    commit(before);
+    $("copy-ap-dialog").close();
+    render();
+    notice("已向 "+updates.size+" 个 AP 复制属性，可一次撤销。");
   }
 
   function previewProfiles(data) {

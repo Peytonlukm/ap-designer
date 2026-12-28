@@ -16,11 +16,12 @@ from uuid import uuid4
 
 from PIL import Image, ImageOps
 import component_model
+import radio_model
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 VERSION_FILE = ROOT / "VERSION"
-APP_VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "2.0.1"
+APP_VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "2.3.0"
 FORMAT = "ap-designer-project"
 COORDS = "source-image-pixels"
 ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,80}")
@@ -207,11 +208,16 @@ def image_floor(data, root):
     annotations = [sheet.annotation(row) for row in data.get("annotations", [])]
     if len(annotations) > 500:
         raise ValueError("A drawing supports up to 500 annotations.")
-    aps = [
-        dict(id=checked_id(row["id"], "AP ID"),name=nonempty(row["name"],"AP name",64),
-             note=component_model.text_value(row.get("note",""),"AP note",400),**sheet.point(row["point"]))
-        for row in data.get("aps", [])
-    ]
+    aps = []
+    for row in data.get("aps", []):
+        ap = dict(id=checked_id(row["id"], "AP ID"), name=nonempty(row["name"], "AP name", 64),
+                  type=component_model.text_value(row.get("type", ""), "AP model", 72),
+                  note=component_model.text_value(row.get("note", ""), "AP note", 400),
+                  **sheet.point(row["point"]))
+        if "rf" in row:
+            ap["rf"] = deepcopy(row["rf"])
+            radio_model.update_ap({}, ap, row)
+        aps.append(ap)
     has_structure = walls or any(component_model.TYPES[x["type"]]["family"] in ("wall","column","facility")
                                  for x in components)
     project=dict(schemaVersion=5,planId=identifier,coordinateSystem=COORDS,scaleCalibrated=ratio is not None,
@@ -256,6 +262,12 @@ def validate_floors(floors):
 
 
 def build_project(args):
+    if getattr(args,"blank",False):
+        if args.inputs or args.manifest:
+            raise ValueError("--blank cannot be combined with drawings or a manifest.")
+        return dict(kind=FORMAT,schemaVersion=1,documentId=new_id("project"),
+                    title=nonempty(args.name or "AP 规划","Project title",120),
+                    activeFloorId=None,floors=[])
     manifest={}
     root=Path.cwd()
     if args.manifest:
@@ -280,7 +292,8 @@ def load_project(source):
     state=loads(match[1] if match else raw)
     if state.get("kind")!=FORMAT or state.get("schemaVersion")!=1:
         raise ValueError("Expected an AP Designer HTML or full project JSON.")
-    validate_floors(state["floors"])
+    if state.get("floors") != [] or state.get("activeFloorId") is not None:
+        validate_floors(state["floors"])
     return state
 
 
@@ -290,6 +303,7 @@ def write_project(state, output):
     layout=(ASSETS/"planner.html").read_text(encoding="utf-8")
     editor_source=(ASSETS/"editor.html").read_text(encoding="utf-8")
     editor_parts={
+        "%%AP_CATALOG%%":dumps(radio_model.CATALOG,ensure_ascii=False).replace("<",r"\u003c"),
         "%%COMPONENT_CATALOG%%":dumps(component_model.CATALOG,ensure_ascii=False).replace("<",r"\u003c"),
         "%%COMPONENT_MODEL%%":(ASSETS/"components.js").read_text(encoding="utf-8"),
         "%%COMPONENT_EDITOR%%":(ASSETS/"component-editor.js").read_text(encoding="utf-8"),
@@ -312,7 +326,7 @@ def merge(base, override):
         if isinstance(value,dict) and isinstance(combined.get(key),dict):
             combined[key]=merge(combined[key],value)
         else:
-            combined[key]=value
+            combined[key]=deepcopy(value)
     return combined
 
 
@@ -355,7 +369,10 @@ def apply_patch(state, patch):
             defaults["style"]="solid"
         if kind=="wall":
             defaults.update(material="unknown",status="assumed")
-        item=merge(defaults if pos is None else items[pos],values)
+        previous = defaults if pos is None else items[pos]
+        item = merge(previous, values)
+        if kind == "ap":
+            radio_model.update_ap(previous, item, values)
         if pos is None:
             items.append(item)
         else:
@@ -382,6 +399,9 @@ def validate_objects(floor):
     ap_ids={item["id"] for item in project["aps"]}
     for ap in project["aps"]:
         nonempty(ap["name"],"AP name",64)
+        component_model.text_value(ap.get("type", ""), "AP model", 72)
+        if "rf" in ap:
+            radio_model.validate_rf(ap["rf"])
         check_point(ap)
     for wire in project["wires"]:
         nonempty(wire["name"],"Wire name",64)
@@ -411,6 +431,7 @@ def main():
     build.add_argument("inputs",nargs="*")
     build.add_argument("--manifest",type=Path)
     build.add_argument("--name")
+    build.add_argument("--blank",action="store_true",help="Create an empty offline editor for later import.")
     build.add_argument("-o","--output",type=Path,required=True)
     inspect=commands.add_parser("page",help="Render the given PDF page with the exact pixel coordinates used by build.")
     inspect.add_argument("pdf",type=Path)
@@ -434,6 +455,8 @@ def main():
             state=load_project(args.project)
             print(dumps([{"floorId":f["id"],"name":f["name"],"bounds":f["bounds"],
                           "scaleCalibrated":f["project"].get("scaleCalibrated"),"aps":f["project"]["aps"],
+                          "effectiveEirpDbm":{ap["id"]:radio_model.effective_eirp(ap,f["project"].get("schemaVersion"))
+                                              for ap in f["project"]["aps"]},
                           "wires":f["project"]["wires"],"components":f["project"].get("components",[])}
                          for f in state["floors"]],ensure_ascii=True,indent=2))
         elif args.mode=="edit":

@@ -2,6 +2,12 @@
 
 Python 3.10 or later and Pillow read and crop drawings. PDF page rendering uses Poppler `pdftoppm` and page enumeration uses `pdfinfo`, both on PATH. If a renderer is unavailable, supply the desired PDF page as a PNG or JPEG. The finished HTML has no network or service dependency.
 
+## Add a floor offline
+
+Use `python scripts/designer.py build --blank -o editor.html` for a standalone empty editor. Save a new HTML after importing floors. In the generated HTML, **导入图纸或工程** accepts one PNG, JPEG or WebP (up to 32 MiB) as a new floor. The editor embeds a raster up to 3000 pixels on the long side. The whole image is the initial coverage area. It contains no inferred walls or scale. Use the manifest for cropping, exclusions, or annotations. Use the Python builder for PDFs.
+
+In **概览**, choose **开始校准**, click two endpoints and enter metres. **放置 AP** stays active until Esc. **覆盖预测** opens the RF panel and shows the heat map when the current view has usable radios. Estimated scales are labeled separately. Even with a calibrated scale, RF coverage remains a model estimate. Download **保存与导出 → 保存离线 HTML** for an editable copy of all floors.
+
 ## Prepare a manifest
 
 Use the position in the original image, before crop or resize. `crop`, `coverage`, and each `exclude` item use `[left, top, right, bottom]`. `coverage` defines the indoor heat-map area. `exclude` may mark lifts, shafts or other rectangles you do not want to model. `scale` is optional. Fill `metres` from a dimension or a user-supplied field measurement. A roof, outside walkway, or unclear region should be treated according to the requested planning scope.
@@ -57,6 +63,8 @@ Use **射频 → 射频障碍** to inspect modeled obstacles in the selected ban
 
 ## Generate and edit
 
+For AP device presets, working power, directional patterns and partial edits, see [AP radio inputs](radios.md).
+
 ```text
 python scripts/designer.py build --manifest floor-input.json -o AP-Plan.html
 python scripts/designer.py build --manifest assets/examples/component-input.json -o Component-Plan.html
@@ -91,4 +99,4 @@ Use **更多操作（`···`）** in the top bar for targeted resets without lo
 
 - Use the example manifests and drawings in [examples](../assets/examples) to exercise both a calibrated and an uncalibrated tab. Switch to original view to check component anchors and exercise a door's width or state before saving.
 - Test save/reopen with the complete HTML. Test project JSON for structural recovery and a single-floor SVG or PNG for sharing. If a photo attachment has no embedded bytes, the export cannot recover it from a thumbnail or file name.
-- For migration, select **导入工程** and import the complete v12 HTML as a new tab. Check AP IDs and positions, cable anchors, photo attachments, wall losses, and saved channel choices. This migration reads the legacy data and drawing from the file.
+- For migration, select **导入图纸或工程** and import the complete v12 HTML as a new tab. Check AP IDs and positions, cable anchors, photo attachments, wall losses, and saved channel choices. This migration reads the legacy data and drawing from the file.

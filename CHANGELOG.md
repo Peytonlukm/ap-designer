@@ -2,6 +2,25 @@
 
 All notable changes to AP Designer are documented in this file.
 
+## [2.3.0] - 2026-12-28
+
+- Create an empty offline editor with --blank or import PNG, JPEG and WebP floor plans into an existing project. Preview floor contents and scale status before import.
+- Guide calibration, AP placement and coverage from each floor's overview. Show the next calibration point and distinguish a pending or estimated scale from an RF prediction. Avoid claiming coverage is visible on uncalibrated floors.
+- Separate whole-project saves from single-floor exports. Clarify browser draft status, label RF estimates in the exported legend and report actual PNG dimensions.
+- Keep the existing project and floor formats, including v12 import, and integrate the 2.1.0 radio changes and 2.2.0 planning tools documented below.
+
+## [2.2.0]
+
+- Marked coverage exclusions on heat maps and exports. Coverage statistics describe sampled grid cells, and point readings distinguish exclusions from points outside the analysis area.
+- Added the Cisco CW9172I preset to the shared catalog used by the browser and CLI.
+- Added same-floor AP property copying with multi-target selection, field selection, a difference preview, and a single undo action.
+
+## [2.1.0]
+
+- Added per-band mW inputs, reference power with backoff, and an optional directional transmit pattern for coverage, interference and channel planning.
+- Preserved AP models and radio settings during manifest builds, aligned preset switching and manual channel edits, and shared the preset catalog with the CLI.
+- Moved skill version metadata into the supported metadata section.
+
 ## [2.0.1] - 2026-12-04
 
 ### Fixed

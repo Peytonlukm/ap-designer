@@ -1,0 +1,294 @@
+{
+  "genericEirp": {"2.4": 13, "5": 17},
+  "checkedOn": "2026-12-02",
+  "defaultEirp": {
+    "5": 20,
+    "6": 18,
+    "2.4": 16
+  },
+  "entries": [
+    {
+      "id": "cisco-c9166i",
+      "brand": "Cisco",
+      "model": "Catalyst 9166I",
+      "standard": "Wi-Fi 6E",
+      "bands": [
+        "2.4",
+        "5",
+        "6"
+      ],
+      "peak": [
+        3,
+        5,
+        4
+      ],
+      "antenna": "内置全向",
+      "details": "数据表的可配置发射功率档位上端为 23 dBm，实际档位取决于国家/地区、信道和软件。",
+      "url": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9166-series-access-points/catalyst-9166-series-access-points-ds.html"
+    },
+    {
+      "id": "cisco-cw9172i",
+      "brand": "Cisco",
+      "model": "CW9172I",
+      "standard": "Wi-Fi 7",
+      "bands": ["2.4", "5", "6"],
+      "peak": [4, 5, 6],
+      "antenna": "内置全向",
+      "details": "规格为内置天线峰值增益。频段可用性取决于当地监管域和设备射频模式。",
+      "checkedOn": "2026-12-27",
+      "url": "https://www.cisco.com/c/en/us/td/docs/wireless/access_point/technical-reference/cw9172-dg.html"
+    },
+    {
+      "id": "cisco-cw9176i",
+      "brand": "Cisco",
+      "model": "CW9176I",
+      "standard": "Wi-Fi 7",
+      "bands": [
+        "2.4",
+        "5",
+        "6"
+      ],
+      "peak": [
+        5,
+        5,
+        6
+      ],
+      "antenna": "内置全向",
+      "details": "数据表的可配置发射功率档位上端为 23 dBm，实际档位取决于国家/地区、信道和软件。 频段可用性取决于本机射频模式。",
+      "url": "https://www.cisco.com/site/us/en/products/collateral/networking/wireless/access-points/wireless-9176-series-access-points-ds.html"
+    },
+    {
+      "id": "meraki-cw9164i-mr",
+      "brand": "Meraki",
+      "model": "CW9164I-MR",
+      "standard": "Wi-Fi 6E",
+      "bands": [
+        "2.4",
+        "5",
+        "6"
+      ],
+      "peak": [
+        3,
+        5,
+        4
+      ],
+      "antenna": "内置全向",
+      "details": "此预设用于 Dashboard 管理的 SKU。厂商资料按地区、信道及电源条件列出可用频段。",
+      "url": "https://documentation.meraki.com/Wireless/Product_Information/Overviews_and_Datasheets/CW9164_Datasheet"
+    },
+    {
+      "id": "meraki-cw9174i",
+      "brand": "Meraki",
+      "model": "CW9174I",
+      "standard": "Wi-Fi 7",
+      "bands": [
+        "2.4",
+        "5",
+        "6"
+      ],
+      "peak": [
+        5,
+        5,
+        6
+      ],
+      "antenna": "内置全向",
+      "details": "此预设用于 Dashboard 管理的配置。频段和发射功率受设备配置及地区限制。",
+      "url": "https://www.cisco.com/site/us/en/products/collateral/networking/wireless/access-points/wireless-9174-series-access-points-ds.html"
+    },
+    {
+      "id": "meraki-mr46",
+      "brand": "Meraki",
+      "model": "MR46",
+      "standard": "Wi-Fi 6",
+      "label": "存量设备",
+      "bands": [
+        "2.4",
+        "5"
+      ],
+      "peak": [
+        5.4,
+        6
+      ],
+      "antenna": "内置",
+      "details": "存量型号。实际工作功率可随 Meraki Auto RF 调整。",
+      "url": "https://documentation.meraki.com/Wireless/Product_Information/Overviews_and_Datasheets/MR46_Datasheet"
+    },
+    {
+      "id": "aruba-ap635",
+      "brand": "Aruba",
+      "model": "AP-635",
+      "standard": "Wi-Fi 6E",
+      "bands": [
+        "2.4",
+        "5",
+        "6"
+      ],
+      "peak": [
+        4.6,
+        7,
+        6.3
+      ],
+      "maxTx": [
+        21,
+        21,
+        21
+      ],
+      "antenna": "内置下倾全向",
+      "details": "合计传导输出上限为 21 dBm，每链 18 dBm。内置天线峰值增益单列。",
+      "url": "https://www.hpe.com/psnow/doc/a50002582enw.html"
+    },
+    {
+      "id": "aruba-ap735",
+      "brand": "Aruba",
+      "model": "AP-735",
+      "standard": "Wi-Fi 7",
+      "bands": [
+        "2.4",
+        "5",
+        "6"
+      ],
+      "peak": [
+        5.1,
+        5.5,
+        5.3
+      ],
+      "maxTx": [
+        21,
+        21,
+        21
+      ],
+      "antenna": "内置下倾全向",
+      "details": "合计传导输出上限为 21 dBm，每链 18 dBm。内置天线峰值增益单列。 使用 2.4/5/6 GHz 三频模式的天线数据。",
+      "url": "https://www.hpe.com/ca/en/collaterals/collateral.a50009206enw.html"
+    },
+    {
+      "id": "huawei-5762-12",
+      "brand": "Huawei",
+      "model": "AirEngine 5762-12",
+      "standard": "Wi-Fi 6",
+      "bands": [
+        "2.4",
+        "5"
+      ],
+      "peak": [
+        4,
+        5
+      ],
+      "equivalent": [
+        2,
+        3
+      ],
+      "maxTx": [
+        23,
+        23
+      ],
+      "antenna": "内置智能天线",
+      "details": "射频输出为多链合计，天线字段采用厂商披露的等效增益。",
+      "url": "https://e.huawei.com/marketingcloud/pep/asset/20000001/Material/1d1ecaee0ed1493789c142f1220e9b2c/M3T1A590N1061724798907006996/%E5%8D%8E%E4%B8%BAAirEngine%205762-12%E6%97%A0%E7%BA%BF%E6%8E%A5%E5%85%A5%E7%82%B9%E5%BD%A9%E9%A1%B5.pdf#page=10"
+    },
+    {
+      "id": "huawei-6761-21",
+      "brand": "Huawei",
+      "model": "AirEngine 6761-21",
+      "standard": "Wi-Fi 6",
+      "bands": [
+        "2.4",
+        "5"
+      ],
+      "peak": [
+        4.5,
+        5.5
+      ],
+      "equivalent": [
+        2,
+        3
+      ],
+      "maxTx": [
+        26,
+        26
+      ],
+      "antenna": "内置智能天线",
+      "details": "射频输出为多链合计，天线字段采用厂商披露的等效增益。",
+      "url": "https://e.huawei.com/marketingcloud/pep/asset/20000001/Material/5cc85e4210084efbab99d9c965f08ef3/M3T1A590N1062668296518553897/Huawei%20AirEngine%206761-21%20_%20AirEngine%206761-21E%20Access%20Points%20Datasheet.pdf#page=10"
+    },
+    {
+      "id": "huawei-6776-56tp",
+      "brand": "Huawei",
+      "model": "AirEngine 6776-56TP",
+      "standard": "Wi-Fi 7",
+      "bands": [
+        "2.4",
+        "5"
+      ],
+      "peak": [
+        4,
+        5
+      ],
+      "maxTx": [
+        23,
+        null
+      ],
+      "antenna": "内置智能天线",
+      "details": "硬件有一个 2.4 GHz 和两个 5 GHz 射频。官方 5 GHz 多链输出分别列出 23 和 26 dBm。预测按一个 5 GHz 射频计算。",
+      "url": "https://e.huawei.com/marketingcloud/pep/asset/20000001/Material/872c87ad630e4e7497a78ce0b6c62cd6/M3T1A590N1186032622583447674/Huawei%20AirEngine%206776-56TP%20Access%20Point%20Datasheet.pdf#page=10"
+    },
+    {
+      "id": "h3c-wa7338-hi",
+      "brand": "H3C",
+      "model": "WA7338-HI",
+      "standard": "Wi-Fi 7",
+      "bands": [
+        "2.4",
+        "5",
+        "6"
+      ],
+      "peak": [
+        4,
+        5,
+        5.6
+      ],
+      "equivalent": [
+        2.8,
+        3.5,
+        4.1
+      ],
+      "maxTx": [
+        23,
+        23,
+        26
+      ],
+      "antenna": "内置",
+      "details": "射频输出为多链合计，天线字段采用厂商披露的等效增益。 6 GHz 射频支持按配置切换至 5 GHz。",
+      "url": "https://www.h3c.com/en/Products_and_Solutions/InterConnect/Wireless/Products/AP/Wi-Fi_7/Indoor/WA7338_HI/"
+    },
+    {
+      "id": "h3c-wa7638",
+      "brand": "H3C",
+      "model": "WA7638",
+      "standard": "Wi-Fi 7",
+      "bands": [
+        "2.4",
+        "5",
+        "6"
+      ],
+      "peak": [
+        4,
+        6,
+        6
+      ],
+      "equivalent": [
+        3,
+        5,
+        5
+      ],
+      "maxTx": [
+        26,
+        26,
+        26
+      ],
+      "antenna": "内置",
+      "details": "射频输出为多链合计，天线字段采用厂商披露的等效增益。",
+      "url": "https://www.h3c.com/en/Products_and_Solutions/InterConnect/Wireless/Products/AP/Wi-Fi_7/Indoor/WA7638/"
+    }
+  ]
+}
